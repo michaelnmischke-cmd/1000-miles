@@ -7,6 +7,9 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		C10000000000000000000004 /* FirebaseCore in Frameworks */ = {isa = PBXBuildFile; productRef = C10000000000000000000001 /* FirebaseCore */; };
+		C10000000000000000000005 /* FirebaseAuth in Frameworks */ = {isa = PBXBuildFile; productRef = C10000000000000000000002 /* FirebaseAuth */; };
+		C10000000000000000000006 /* FirebaseFirestore in Frameworks */ = {isa = PBXBuildFile; productRef = C10000000000000000000003 /* FirebaseFirestore */; };
 		B1000000000000000000000D /* ThousandMilesWidgetExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = B10000000000000000000001 /* ThousandMilesWidgetExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 /* End PBXBuildFile section */
 
@@ -65,6 +68,9 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				C10000000000000000000004 /* FirebaseCore in Frameworks */,
+				C10000000000000000000005 /* FirebaseAuth in Frameworks */,
+				C10000000000000000000006 /* FirebaseFirestore in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -131,6 +137,9 @@
 			);
 			name = ThousandMiles;
 			packageProductDependencies = (
+				C10000000000000000000001 /* FirebaseCore */,
+				C10000000000000000000002 /* FirebaseAuth */,
+				C10000000000000000000003 /* FirebaseFirestore */,
 			);
 			productName = ThousandMiles;
 			productReference = A10000000000000000000001 /* ThousandMiles.app */;
@@ -186,6 +195,9 @@
 			);
 			mainGroup = A10000000000000000000005;
 			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				C10000000000000000000000 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */,
+			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = A10000000000000000000007 /* Products */;
 			projectDirPath = "";
@@ -313,6 +325,7 @@
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = "1000 Miles";
+				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.healthcare-fitness";
 				INFOPLIST_KEY_NSHealthShareUsageDescription = "1000 Miles reads your walking and running distance to track your progress toward your yearly goal.";
 				INFOPLIST_KEY_NSHealthUpdateUsageDescription = "1000 Miles does not write any data to Health.";
@@ -345,6 +358,7 @@
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = "1000 Miles";
+				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.healthcare-fitness";
 				INFOPLIST_KEY_NSHealthShareUsageDescription = "1000 Miles reads your walking and running distance to track your progress toward your yearly goal.";
 				INFOPLIST_KEY_NSHealthUpdateUsageDescription = "1000 Miles does not write any data to Health.";
@@ -450,6 +464,35 @@
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		C10000000000000000000000 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/firebase/firebase-ios-sdk";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 12.0.0;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		C10000000000000000000001 /* FirebaseCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = C10000000000000000000000 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseCore;
+		};
+		C10000000000000000000002 /* FirebaseAuth */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = C10000000000000000000000 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseAuth;
+		};
+		C10000000000000000000003 /* FirebaseFirestore */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = C10000000000000000000000 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseFirestore;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = A1000000000000000000000B /* Project object */;
 }

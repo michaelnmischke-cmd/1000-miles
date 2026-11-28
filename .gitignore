@@ -3,3 +3,6 @@ xcuserdata/
 DerivedData/
 *.xcuserstate
 build/
+
+# Firebase settings file: each developer downloads their own from the Firebase console
+GoogleService-Info.plist

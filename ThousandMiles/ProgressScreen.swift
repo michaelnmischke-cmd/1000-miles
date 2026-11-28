@@ -3,6 +3,8 @@ import Charts
 
 struct ProgressScreen: View {
     @Environment(HealthStore.self) private var health
+    @Environment(SocialStore.self) private var social
+    @AppStorage(SettingsKeys.homeGroupId) private var homeGroupId = ""
     @Environment(\.openURL) private var openURL
     @AppStorage(SettingsKeys.goalMiles) private var goalMiles = 1000
 
@@ -21,8 +23,10 @@ struct ProgressScreen: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
                     statusBanner
+                    HighFiveBanner()
                     header
                     trailMap
+                    trailPartyCaption
                     signs
                     SideTrailsSection()
                     songButton
@@ -79,10 +83,48 @@ struct ProgressScreen: View {
             milestones: progress.milestones.map { miles in
                 (fraction: miles / progress.goal, label: miles.wholeText)
             },
-            youLabel: "You · \(progress.total.milesText)"
+            youLabel: "You · \(progress.total.milesText)",
+            hikers: homeHikers
         )
         .frame(height: 230)
         .padding(.top, 14)
+    }
+
+    /// The group whose members walk on your home trail.
+    private var homeGroup: TrailGroup? {
+        social.group(id: homeGroupId) ?? social.groups.first
+    }
+
+    private var homeHikers: [TrailHiker] {
+        guard let homeGroup else { return [] }
+        return GroupBoard(members: social.members[homeGroup.id] ?? [], myUID: social.uid).hikers(for: .miles)
+    }
+
+    /// "🦊 🐻 Mischke family is on your trail", with a switch when you're in more than one group.
+    @ViewBuilder
+    private var trailPartyCaption: some View {
+        if let homeGroup, !homeHikers.isEmpty {
+            HStack(spacing: 6) {
+                Text(homeHikers.map(\.emoji).joined(separator: " "))
+                if social.groups.count > 1 {
+                    Menu {
+                        ForEach(social.groups) { group in
+                            Button(group.name) { homeGroupId = group.id }
+                        }
+                    } label: {
+                        HStack(spacing: 3) {
+                            Text("\(homeGroup.name) on your trail")
+                            Image(systemName: "chevron.up.chevron.down")
+                        }
+                    }
+                } else {
+                    Text("\(homeGroup.name) on your trail")
+                }
+            }
+            .font(.caption.weight(.semibold))
+            .foregroundStyle(Theme.inkMuted)
+            .accessibilityElement(children: .combine)
+        }
     }
 
     private var signs: some View {
