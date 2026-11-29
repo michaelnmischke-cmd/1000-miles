@@ -13,6 +13,8 @@ struct HistoryScreen: View {
     }
 
     @State private var range: Range = .weeks
+    /// The bar you tapped, by its start date.
+    @State private var selectedStart: Date?
 
     private var periods: [TrailInsights.Period] {
         switch range {
@@ -54,6 +56,7 @@ struct HistoryScreen: View {
                 }
                 .pickerStyle(.segmented)
                 .padding(.top, 8)
+                .onChange(of: range) { selectedStart = nil }
 
                 barSection
                 climbSection
@@ -82,6 +85,7 @@ struct HistoryScreen: View {
         let best = data.max { $0.miles < $1.miles }
         let sum = data.reduce(0) { $0 + $1.miles }
         let onPace = data.filter { $0.miles + 0.005 >= target }.count
+        let selected = data.first { $0.start == selectedStart }
         return VStack(alignment: .leading, spacing: 12) {
             Eyebrow("Miles by \(range == .days ? "day" : range == .weeks ? "week" : "month")")
 
@@ -97,16 +101,30 @@ struct HistoryScreen: View {
                             y: .value("Miles", period.miles)
                         )
                         .foregroundStyle(period.id == best?.id ? Theme.forest : Theme.trail)
+                        .opacity(selected == nil || selected?.id == period.id ? 1 : 0.35)
                         .cornerRadius(2)
+                        .accessibilityLabel(label(for: period.start))
+                        .accessibilityValue("\(period.miles.milesText) miles")
                     }
                     RuleMark(y: .value("On pace", target))
                         .lineStyle(StrokeStyle(lineWidth: 1, dash: [4, 4]))
                         .foregroundStyle(Theme.inkMuted)
                         .annotation(position: .top, alignment: .leading) {
-                            Text(targetLabel)
-                                .font(.caption2)
-                                .foregroundStyle(Theme.inkMuted)
+                            if selected == nil {
+                                Text(targetLabel)
+                                    .font(.caption2)
+                                    .foregroundStyle(Theme.inkMuted)
+                            }
                         }
+                    if let selected {
+                        RuleMark(x: .value("Date", selected.start, unit: unit))
+                            .foregroundStyle(.clear)
+                            .annotation(position: .top, spacing: 0,
+                                        overflowResolution: .init(x: .fit(to: .chart), y: .disabled)) {
+                                ChartCallout(title: calloutTitle(for: selected.start),
+                                             value: "\(selected.miles.milesText) mi")
+                            }
+                    }
                 }
                 .chartXAxis { xAxis }
                 .chartYAxis {
@@ -115,7 +133,16 @@ struct HistoryScreen: View {
                         AxisValueLabel().foregroundStyle(Theme.inkMuted)
                     }
                 }
+                .chartTapSelection($selectedStart) { date in
+                    barStart(for: date, in: data.map(\.start), unit: unit, calendar: insights.calendar)
+                }
                 .frame(height: 190)
+                .padding(.top, 28)
+
+                Text("Tap a bar to see its miles.")
+                    .font(.caption2)
+                    .foregroundStyle(Theme.inkMuted)
+                    .opacity(selected == nil ? 1 : 0)
 
                 HStack {
                     stat(sum.milesText, "total")
@@ -242,6 +269,15 @@ struct HistoryScreen: View {
     }
 
     // MARK: - Helpers
+
+    /// "Fri, Nov 14", "Week of Nov 10" or "November" for the bar you tapped.
+    private func calloutTitle(for start: Date) -> String {
+        switch range {
+        case .days: return start.formatted(.dateTime.weekday(.abbreviated).month(.abbreviated).day())
+        case .weeks: return "Week of \(start.formatted(.dateTime.month(.abbreviated).day()))"
+        case .months: return start.formatted(.dateTime.month(.wide))
+        }
+    }
 
     private func label(for date: Date, unit: Calendar.Component? = nil) -> String {
         switch unit ?? self.unit {
