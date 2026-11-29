@@ -8,6 +8,14 @@
 
 /* Begin PBXBuildFile section */
 		B1000000000000000000000D /* ThousandMilesWidgetExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = B10000000000000000000001 /* ThousandMilesWidgetExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		C1000000000000000000000D /* ThousandMilesWatch.app in Embed Watch Content */ = {isa = PBXBuildFile; fileRef = C10000000000000000000001 /* ThousandMilesWatch.app */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		C10000000000000000000008 /* ThousandMilesWatchWidgetExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = D10000000000000000000001 /* ThousandMilesWatchWidgetExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		E10000000000000000000006 /* MileageReader.swift in Sources */ = {isa = PBXBuildFile; fileRef = E10000000000000000000003 /* MileageReader.swift */; };
+		E10000000000000000000007 /* YearProgress.swift in Sources */ = {isa = PBXBuildFile; fileRef = E10000000000000000000004 /* YearProgress.swift */; };
+		E10000000000000000000008 /* WatchSnapshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = E10000000000000000000005 /* WatchSnapshot.swift */; };
+		E10000000000000000000009 /* MileageReader.swift in Sources */ = {isa = PBXBuildFile; fileRef = E10000000000000000000003 /* MileageReader.swift */; };
+		E1000000000000000000000A /* YearProgress.swift in Sources */ = {isa = PBXBuildFile; fileRef = E10000000000000000000004 /* YearProgress.swift */; };
+		E1000000000000000000000B /* WatchSnapshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = E10000000000000000000005 /* WatchSnapshot.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -17,6 +25,20 @@
 			proxyType = 1;
 			remoteGlobalIDString = B10000000000000000000009;
 			remoteInfo = ThousandMilesWidgetExtension;
+		};
+		C1000000000000000000000F /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = A1000000000000000000000B /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = C10000000000000000000009;
+			remoteInfo = ThousandMilesWatch;
+		};
+		D1000000000000000000000F /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = A1000000000000000000000B /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = D10000000000000000000009;
+			remoteInfo = ThousandMilesWatchWidgetExtension;
 		};
 /* End PBXContainerItemProxy section */
 
@@ -32,6 +54,28 @@
 			name = "Embed Foundation Extensions";
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		C1000000000000000000000E /* Embed Watch Content */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "$(CONTENTS_FOLDER_PATH)/Watch";
+			dstSubfolderSpec = 16;
+			files = (
+				C1000000000000000000000D /* ThousandMilesWatch.app in Embed Watch Content */,
+			);
+			name = "Embed Watch Content";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		C10000000000000000000007 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				C10000000000000000000008 /* ThousandMilesWatchWidgetExtension.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
@@ -40,6 +84,14 @@
 		B10000000000000000000001 /* ThousandMilesWidgetExtension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = ThousandMilesWidgetExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		B10000000000000000000002 /* ThousandMilesWidget.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = ThousandMilesWidget.entitlements; sourceTree = "<group>"; };
 		B10000000000000000000003 /* ThousandMilesWidget-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "ThousandMilesWidget-Info.plist"; sourceTree = "<group>"; };
+		C10000000000000000000001 /* ThousandMilesWatch.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = ThousandMilesWatch.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		C10000000000000000000002 /* ThousandMilesWatch.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = ThousandMilesWatch.entitlements; sourceTree = "<group>"; };
+		D10000000000000000000001 /* ThousandMilesWatchWidgetExtension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = ThousandMilesWatchWidgetExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		D10000000000000000000002 /* ThousandMilesWatchWidget.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = ThousandMilesWatchWidget.entitlements; sourceTree = "<group>"; };
+		D10000000000000000000003 /* ThousandMilesWatchWidget-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "ThousandMilesWatchWidget-Info.plist"; sourceTree = "<group>"; };
+		E10000000000000000000003 /* MileageReader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = MileageReader.swift; path = Shared/MileageReader.swift; sourceTree = SOURCE_ROOT; };
+		E10000000000000000000004 /* YearProgress.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = YearProgress.swift; path = Shared/YearProgress.swift; sourceTree = SOURCE_ROOT; };
+		E10000000000000000000005 /* WatchSnapshot.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = WatchSnapshot.swift; path = Shared/WatchSnapshot.swift; sourceTree = SOURCE_ROOT; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -56,6 +108,21 @@
 		B10000000000000000000005 /* Shared */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			path = Shared;
+			sourceTree = "<group>";
+		};
+		C10000000000000000000003 /* ThousandMilesWatch */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = ThousandMilesWatch;
+			sourceTree = "<group>";
+		};
+		D10000000000000000000004 /* ThousandMilesWatchWidget */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = ThousandMilesWatchWidget;
+			sourceTree = "<group>";
+		};
+		E10000000000000000000001 /* WatchShared */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = WatchShared;
 			sourceTree = "<group>";
 		};
 /* End PBXFileSystemSynchronizedRootGroup section */
@@ -75,6 +142,20 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		C10000000000000000000004 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		D10000000000000000000006 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -85,6 +166,10 @@
 				B10000000000000000000004 /* ThousandMilesWidget */,
 				B10000000000000000000005 /* Shared */,
 				A10000000000000000000006 /* Config */,
+				C10000000000000000000003 /* ThousandMilesWatch */,
+				D10000000000000000000004 /* ThousandMilesWatchWidget */,
+				E10000000000000000000001 /* WatchShared */,
+				E10000000000000000000002 /* Shared files for Watch */,
 				A10000000000000000000007 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -95,6 +180,9 @@
 				A10000000000000000000002 /* ThousandMiles.entitlements */,
 				B10000000000000000000002 /* ThousandMilesWidget.entitlements */,
 				B10000000000000000000003 /* ThousandMilesWidget-Info.plist */,
+				C10000000000000000000002 /* ThousandMilesWatch.entitlements */,
+				D10000000000000000000002 /* ThousandMilesWatchWidget.entitlements */,
+				D10000000000000000000003 /* ThousandMilesWatchWidget-Info.plist */,
 			);
 			path = Config;
 			sourceTree = "<group>";
@@ -104,8 +192,20 @@
 			children = (
 				A10000000000000000000001 /* ThousandMiles.app */,
 				B10000000000000000000001 /* ThousandMilesWidgetExtension.appex */,
+				C10000000000000000000001 /* ThousandMilesWatch.app */,
+				D10000000000000000000001 /* ThousandMilesWatchWidgetExtension.appex */,
 			);
 			name = Products;
+			sourceTree = "<group>";
+		};
+		E10000000000000000000002 /* Shared files for Watch */ = {
+			isa = PBXGroup;
+			children = (
+				E10000000000000000000003 /* MileageReader.swift */,
+				E10000000000000000000004 /* YearProgress.swift */,
+				E10000000000000000000005 /* WatchSnapshot.swift */,
+			);
+			name = "Shared files for Watch";
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -119,11 +219,13 @@
 				A10000000000000000000004 /* Frameworks */,
 				A1000000000000000000000A /* Resources */,
 				B1000000000000000000000E /* Embed Foundation Extensions */,
+				C1000000000000000000000E /* Embed Watch Content */,
 			);
 			buildRules = (
 			);
 			dependencies = (
 				B10000000000000000000010 /* PBXTargetDependency */,
+				C10000000000000000000010 /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
 				A10000000000000000000003 /* ThousandMiles */,
@@ -159,6 +261,54 @@
 			productReference = B10000000000000000000001 /* ThousandMilesWidgetExtension.appex */;
 			productType = "com.apple.product-type.app-extension";
 		};
+		C10000000000000000000009 /* ThousandMilesWatch */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = C1000000000000000000000A /* Build configuration list for PBXNativeTarget "ThousandMilesWatch" */;
+			buildPhases = (
+				C10000000000000000000005 /* Sources */,
+				C10000000000000000000004 /* Frameworks */,
+				C10000000000000000000006 /* Resources */,
+				C10000000000000000000007 /* Embed Foundation Extensions */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				D10000000000000000000010 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				C10000000000000000000003 /* ThousandMilesWatch */,
+				E10000000000000000000001 /* WatchShared */,
+			);
+			name = ThousandMilesWatch;
+			packageProductDependencies = (
+			);
+			productName = ThousandMilesWatch;
+			productReference = C10000000000000000000001 /* ThousandMilesWatch.app */;
+			productType = "com.apple.product-type.application";
+		};
+		D10000000000000000000009 /* ThousandMilesWatchWidgetExtension */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = D1000000000000000000000A /* Build configuration list for PBXNativeTarget "ThousandMilesWatchWidgetExtension" */;
+			buildPhases = (
+				D10000000000000000000007 /* Sources */,
+				D10000000000000000000006 /* Frameworks */,
+				D10000000000000000000008 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				D10000000000000000000004 /* ThousandMilesWatchWidget */,
+				E10000000000000000000001 /* WatchShared */,
+			);
+			name = ThousandMilesWatchWidgetExtension;
+			packageProductDependencies = (
+			);
+			productName = ThousandMilesWatchWidgetExtension;
+			productReference = D10000000000000000000001 /* ThousandMilesWatchWidgetExtension.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -173,6 +323,12 @@
 						CreatedOnToolsVersion = 16.0;
 					};
 					B10000000000000000000009 = {
+						CreatedOnToolsVersion = 16.0;
+					};
+					C10000000000000000000009 = {
+						CreatedOnToolsVersion = 16.0;
+					};
+					D10000000000000000000009 = {
 						CreatedOnToolsVersion = 16.0;
 					};
 				};
@@ -193,6 +349,8 @@
 			targets = (
 				A10000000000000000000008 /* ThousandMiles */,
 				B10000000000000000000009 /* ThousandMilesWidgetExtension */,
+				C10000000000000000000009 /* ThousandMilesWatch */,
+				D10000000000000000000009 /* ThousandMilesWatchWidgetExtension */,
 			);
 		};
 /* End PBXProject section */
@@ -206,6 +364,20 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 		B10000000000000000000008 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		C10000000000000000000006 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		D10000000000000000000008 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -229,6 +401,26 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		C10000000000000000000005 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				E10000000000000000000006 /* MileageReader.swift in Sources */,
+				E10000000000000000000007 /* YearProgress.swift in Sources */,
+				E10000000000000000000008 /* WatchSnapshot.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		D10000000000000000000007 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				E10000000000000000000009 /* MileageReader.swift in Sources */,
+				E1000000000000000000000A /* YearProgress.swift in Sources */,
+				E1000000000000000000000B /* WatchSnapshot.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
@@ -236,6 +428,16 @@
 			isa = PBXTargetDependency;
 			target = B10000000000000000000009 /* ThousandMilesWidgetExtension */;
 			targetProxy = B1000000000000000000000F /* PBXContainerItemProxy */;
+		};
+		C10000000000000000000010 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = C10000000000000000000009 /* ThousandMilesWatch */;
+			targetProxy = C1000000000000000000000F /* PBXContainerItemProxy */;
+		};
+		D10000000000000000000010 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = D10000000000000000000009 /* ThousandMilesWatchWidgetExtension */;
+			targetProxy = D1000000000000000000000F /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
@@ -419,6 +621,134 @@
 			};
 			name = Release;
 		};
+		C1000000000000000000000B /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = Config/ThousandMilesWatch.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = F6682JM337;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = "1000 Miles";
+				INFOPLIST_KEY_NSHealthShareUsageDescription = "1000 Miles reads your walking and running distance and steps to show your progress on your Apple Watch.";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = (
+					UIInterfaceOrientationPortrait,
+					UIInterfaceOrientationPortraitUpsideDown,
+				);
+				INFOPLIST_KEY_WKCompanionAppBundleIdentifier = app.thousandmiles.ios;
+				INFOPLIST_KEY_WKRunsIndependentlyOfCompanionApp = NO;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = app.thousandmiles.ios.watchkitapp;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = watchos;
+				SKIP_INSTALL = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 4;
+				WATCHOS_DEPLOYMENT_TARGET = 10.0;
+			};
+			name = Debug;
+		};
+		C1000000000000000000000C /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = Config/ThousandMilesWatch.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = F6682JM337;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = "1000 Miles";
+				INFOPLIST_KEY_NSHealthShareUsageDescription = "1000 Miles reads your walking and running distance and steps to show your progress on your Apple Watch.";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = (
+					UIInterfaceOrientationPortrait,
+					UIInterfaceOrientationPortraitUpsideDown,
+				);
+				INFOPLIST_KEY_WKCompanionAppBundleIdentifier = app.thousandmiles.ios;
+				INFOPLIST_KEY_WKRunsIndependentlyOfCompanionApp = NO;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = app.thousandmiles.ios.watchkitapp;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = watchos;
+				SKIP_INSTALL = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 4;
+				WATCHOS_DEPLOYMENT_TARGET = 10.0;
+			};
+			name = Release;
+		};
+		D1000000000000000000000B /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = Config/ThousandMilesWatchWidget.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = F6682JM337;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "Config/ThousandMilesWatchWidget-Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = "1000 Miles";
+				INFOPLIST_KEY_NSHealthShareUsageDescription = "1000 Miles reads your walking and running distance and steps to show your progress on your Apple Watch.";
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = app.thousandmiles.ios.watchkitapp.widget;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = watchos;
+				SKIP_INSTALL = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 4;
+				WATCHOS_DEPLOYMENT_TARGET = 10.0;
+			};
+			name = Debug;
+		};
+		D1000000000000000000000C /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = Config/ThousandMilesWatchWidget.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = F6682JM337;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "Config/ThousandMilesWatchWidget-Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = "1000 Miles";
+				INFOPLIST_KEY_NSHealthShareUsageDescription = "1000 Miles reads your walking and running distance and steps to show your progress on your Apple Watch.";
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = app.thousandmiles.ios.watchkitapp.widget;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = watchos;
+				SKIP_INSTALL = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 4;
+				WATCHOS_DEPLOYMENT_TARGET = 10.0;
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -445,6 +775,24 @@
 			buildConfigurations = (
 				B1000000000000000000000B /* Debug */,
 				B1000000000000000000000C /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		C1000000000000000000000A /* Build configuration list for PBXNativeTarget "ThousandMilesWatch" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				C1000000000000000000000B /* Debug */,
+				C1000000000000000000000C /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		D1000000000000000000000A /* Build configuration list for PBXNativeTarget "ThousandMilesWatchWidgetExtension" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				D1000000000000000000000B /* Debug */,
+				D1000000000000000000000C /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

@@ -88,6 +88,8 @@ final class HealthStore {
 
         // Let the widgets pick up the new numbers.
         WidgetCenter.shared.reloadAllTimelines()
+        // And the Apple Watch app and complications.
+        WatchSync.shared.send(dailyMiles: dailyMiles)
     }
 
     private static func describe(_ error: Error) -> String {
