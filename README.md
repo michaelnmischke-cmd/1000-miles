@@ -4,7 +4,7 @@ An iPhone app that tracks the miles you walk and run each year, with the goal of
 
 So far: reads walking + running distance (and steps, so WHOOP counts) from Apple Health and shows your year as a trail with milestones, daily pace, a weekly chart, side trails (hand-logged goals like 500 pull-ups), the song button, and home screen and lock screen widgets.
 
-Groups: sign in with Apple, start a group, and share its 6-letter code. Everyone in the group shows up as an emoji on your trail, with week / month / year leaderboards for miles and for any side trail you share (like pull-ups), plus high fives. **Setting this up (Firebase, paid Apple account, TestFlight): [docs/social-setup.md](docs/social-setup.md).**
+Groups: sign in with Apple, start a group, and share its 6-letter code. Everyone in the group shows up as an emoji on your trail, with week / month / year leaderboards for miles and for any side trail you share (like pull-ups), plus high fives, group challenges (weekend, 7-day or month races) and a cheers feed with emoji reactions. **Setting this up (Firebase, paid Apple account, TestFlight): [docs/social-setup.md](docs/social-setup.md).**
 
 ## Run it on your iPhone
 
@@ -78,6 +78,8 @@ Pick any iPhone simulator from the device menu and press Play. Make sure a Team 
 | `ThousandMiles/Social/SocialStore.swift` | Sign-in, groups, sharing totals, high fives (Firebase) |
 | `ThousandMiles/Social/FriendsScreen.swift` | Friends tab: sign in, your groups, start or join a group |
 | `ThousandMiles/Social/GroupScreen.swift` | One group: everyone on the trail, leaderboard, invite |
+| `ThousandMiles/Social/ChallengesSection.swift` | Group challenges: start one, live standings, winners |
+| `ThousandMiles/Social/FeedSection.swift` | Group cheers with emoji reactions |
 | `ThousandMiles/Social/SocialModels.swift` | What a group, a member's totals and a high five are |
 | `firestore.rules` | Who can see and change what in the database |
 | `Shared/Theme.swift` | Colors, fonts and card style |

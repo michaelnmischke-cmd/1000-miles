@@ -48,6 +48,8 @@ struct MemberStats: Codable, Identifiable, Equatable {
     var monthKey: String
     var monthMiles: Double
     var sideTrails: [SharedSideTrail]
+    /// Your total so far in each group challenge, by challenge id.
+    var challengeTotals: [String: Double]? = nil
     var updatedAt: Date
 
     var id: String { uid }
@@ -159,4 +161,130 @@ extension MemberStats {
                                  unit: trail.unit)
         }
     }
+}
+
+// MARK: - Challenges
+
+/// A mini-race inside a group, like "Weekend miles" or "Pull-ups in December".
+/// Stored at groups/{groupId}/challenges/{id}.
+struct Challenge: Codable, Identifiable, Equatable {
+    var id: String = UUID().uuidString
+    var title: String
+    /// "miles", or the match key of a side trail like "pullups".
+    var trailKey: String
+    /// What's being counted, like "mi" or "pull-ups".
+    var unit: String
+    var start: Date
+    /// The moment it ends (exclusive), e.g. midnight at the start of Monday.
+    var end: Date
+    var createdBy: String
+    var createdByName: String
+    var createdAt: Date
+
+    var isMiles: Bool { trailKey == "miles" }
+
+    func isActive(_ now: Date = Date()) -> Bool { now >= start && now < end }
+    func hasEnded(_ now: Date = Date()) -> Bool { now >= end }
+    func isUpcoming(_ now: Date = Date()) -> Bool { now < start }
+
+    /// The days it covers, for the card: "Sat Nov 29 – Sun Nov 30".
+    var dateText: String {
+        let last = end.addingTimeInterval(-1)
+        let style = Date.FormatStyle().weekday(.abbreviated).month(.abbreviated).day()
+        if Calendar.current.isDate(start, inSameDayAs: last) { return start.formatted(style) }
+        return "\(start.formatted(style)) – \(last.formatted(style))"
+    }
+
+    /// "2 days left", "Starts tomorrow", "Finished".
+    func statusText(_ now: Date = Date()) -> String {
+        let calendar = Calendar.current
+        if hasEnded(now) { return "Finished" }
+        if isUpcoming(now) {
+            let days = calendar.dateComponents([.day], from: calendar.startOfDay(for: now), to: calendar.startOfDay(for: start)).day ?? 0
+            return days <= 1 ? "Starts tomorrow" : "Starts in \(days) days"
+        }
+        let hours = end.timeIntervalSince(now) / 3600
+        if hours < 24 { return "\(max(Int(hours.rounded(.up)), 1)) hours left" }
+        let days = Int((hours / 24).rounded(.up))
+        return "\(days) days left"
+    }
+
+    /// The miles or side-trail amount you've done inside the challenge's dates.
+    func total(dailyMiles: [Date: Double], goals: [CustomGoal]) -> Double {
+        if isMiles {
+            return dailyMiles.filter { $0.key >= start && $0.key < end }.values.reduce(0, +)
+        }
+        guard let goal = goals.first(where: { SharedSideTrail.key(for: $0.name) == trailKey }) else { return 0 }
+        return Double(goal.entries.filter { $0.date >= start && $0.date < end }.reduce(0) { $0 + $1.amount })
+    }
+}
+
+/// How long a new challenge runs.
+enum ChallengeLength: String, CaseIterable, Identifiable {
+    case weekend, week, month
+    var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .weekend: "This weekend"
+        case .week: "Next 7 days"
+        case .month: "This month"
+        }
+    }
+
+    /// Start and end for a challenge made now.
+    func dates(from now: Date = Date(), calendar: Calendar = .current) -> (start: Date, end: Date) {
+        let today = calendar.startOfDay(for: now)
+        switch self {
+        case .weekend:
+            // Saturday 00:00 to Monday 00:00. If it's already the weekend, this one.
+            let weekday = calendar.component(.weekday, from: today) // 1 = Sunday, 7 = Saturday
+            let saturday: Date
+            switch weekday {
+            case 7: saturday = today
+            case 1: saturday = calendar.date(byAdding: .day, value: -1, to: today)!
+            default: saturday = calendar.date(byAdding: .day, value: 7 - weekday, to: today)!
+            }
+            return (saturday, calendar.date(byAdding: .day, value: 2, to: saturday)!)
+        case .week:
+            return (today, calendar.date(byAdding: .day, value: 7, to: today)!)
+        case .month:
+            let month = calendar.dateInterval(of: .month, for: today)!
+            return (month.start, month.end)
+        }
+    }
+
+    func defaultTitle(for kind: TrailKind) -> String {
+        let what = kind == .miles ? "miles" : kind.title.lowercased()
+        switch self {
+        case .weekend: return "Weekend \(what)"
+        case .week: return "7-day \(what)"
+        case .month: return "\(Date().formatted(.dateTime.month(.wide))) \(what)"
+        }
+    }
+}
+
+// MARK: - Feed
+
+/// A cheer in a group's feed, like "🔥 Nice weekend, everyone!", with emoji reactions.
+/// Stored at groups/{groupId}/feed/{id}.
+struct FeedItem: Codable, Identifiable, Equatable {
+    var id: String = UUID().uuidString
+    var from: String
+    var fromName: String
+    var fromEmoji: String
+    var text: String
+    var createdAt: Date
+    /// Who reacted with what: emoji to the uids that picked it.
+    var reactions: [String: [String]] = [:]
+
+    static let reactionChoices = ["👏", "🔥", "💪", "😂", "❤️"]
+
+    static let quickCheers = [
+        "Great job, everyone! 👏",
+        "Who's walking tonight? 🚶",
+        "Catch me if you can 😎",
+        "Keep climbing! ⛰️",
+        "Rest day today 😴",
+    ]
 }

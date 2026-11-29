@@ -11,6 +11,8 @@ import FirebaseFirestore
 /// - groups/{groupId}: name, owner, member list, invite code
 /// - groups/{groupId}/members/{uid}: each member's totals (miles and side trails)
 /// - groups/{groupId}/highFives/{id}: high fives waiting to be seen
+/// - groups/{groupId}/challenges/{id}: mini-races like "Weekend miles"
+/// - groups/{groupId}/feed/{id}: cheers, with emoji reactions
 /// - invites/{code}: which group a 6-letter code joins
 @MainActor
 @Observable
@@ -35,6 +37,10 @@ final class SocialStore {
     private(set) var members: [String: [MemberStats]] = [:]
     /// High fives you haven't seen yet, with the group each came from.
     private(set) var pendingHighFives: [PendingHighFive] = []
+    /// Each group's current and recently finished challenges, newest first.
+    private(set) var challenges: [String: [Challenge]] = [:]
+    /// Each group's latest cheers, newest first.
+    private(set) var feed: [String: [FeedItem]] = [:]
     var errorMessage: String?
 
     @ObservationIgnored private var currentNonce: String?
@@ -42,6 +48,11 @@ final class SocialStore {
     @ObservationIgnored private var groupsListener: ListenerRegistration?
     @ObservationIgnored private var memberListeners: [String: ListenerRegistration] = [:]
     @ObservationIgnored private var highFiveListeners: [String: ListenerRegistration] = [:]
+    @ObservationIgnored private var challengeListeners: [String: ListenerRegistration] = [:]
+    @ObservationIgnored private var feedListeners: [String: ListenerRegistration] = [:]
+    /// Raw numbers from this phone, for working out challenge totals.
+    @ObservationIgnored private var localDailyMiles: [Date: Double] = [:]
+    @ObservationIgnored private var localGoals: [CustomGoal] = []
     /// Your latest totals, so they can be sent to a group you just joined.
     @ObservationIgnored private var localStats: LocalStats?
     @ObservationIgnored private var pushedToGroups: Set<String> = []
@@ -106,6 +117,8 @@ final class SocialStore {
         groups = []
         members = [:]
         pendingHighFives = []
+        challenges = [:]
+        feed = [:]
         pushedToGroups = []
 
         guard let newUID else {
@@ -301,6 +314,105 @@ final class SocialStore {
         }
     }
 
+    // MARK: - Challenges
+
+    func startChallenge(in groupId: String, kind: TrailKind, length: ChallengeLength, title rawTitle: String) async -> Bool {
+        guard let uid, let profile else { return false }
+        let dates = length.dates()
+        let title = String(rawTitle.trimmingCharacters(in: .whitespacesAndNewlines).prefix(40))
+        var key = "miles"
+        var unit = "mi"
+        if case .sideTrail(let trailKey, let name) = kind {
+            key = trailKey
+            let mine = localGoals.first { SharedSideTrail.key(for: $0.name) == trailKey }?.unit
+            let theirs = (members[groupId] ?? [])
+                .compactMap { member in member.sideTrails.first { $0.matchKey == trailKey }?.unit }
+                .first
+            unit = mine ?? theirs ?? name.lowercased()
+        }
+        let challenge = Challenge(
+            title: title.isEmpty ? length.defaultTitle(for: kind) : title,
+            trailKey: key, unit: unit,
+            start: dates.start, end: dates.end,
+            createdBy: uid, createdByName: profile.displayName, createdAt: Date()
+        )
+        do {
+            try db.collection("groups").document(groupId)
+                .collection("challenges").document(challenge.id)
+                .setData(from: challenge)
+            await postCheer("🏁 Started a challenge: \(challenge.title), \(challenge.dateText)", in: groupId)
+            return true
+        } catch {
+            errorMessage = "Couldn't start the challenge: \(error.localizedDescription)"
+            return false
+        }
+    }
+
+    func cancel(_ challenge: Challenge, in groupId: String) async {
+        do {
+            try await db.collection("groups").document(groupId)
+                .collection("challenges").document(challenge.id).delete()
+        } catch {
+            errorMessage = "Couldn't cancel the challenge: \(error.localizedDescription)"
+        }
+    }
+
+    /// True if you have a side trail with this match key, so it counts in challenges.
+    func hasSideTrail(key: String) -> Bool {
+        localGoals.contains { SharedSideTrail.key(for: $0.name) == key }
+    }
+
+    /// Everyone's totals in a challenge, highest first.
+    func standings(for challenge: Challenge, in groupId: String) -> [TrailStanding] {
+        (members[groupId] ?? [])
+            .map { member in
+                TrailStanding(uid: member.uid, displayName: member.displayName, emoji: member.emoji,
+                              isMe: member.uid == uid,
+                              amount: member.challengeTotals?[challenge.id] ?? 0,
+                              yearFraction: 0, unit: challenge.unit)
+            }
+            .sorted { $0.amount != $1.amount ? $0.amount > $1.amount : $0.displayName < $1.displayName }
+    }
+
+    // MARK: - Feed
+
+    func postCheer(_ rawText: String, in groupId: String) async {
+        guard let uid, let profile else { return }
+        let text = String(rawText.trimmingCharacters(in: .whitespacesAndNewlines).prefix(140))
+        guard !text.isEmpty else { return }
+        let item = FeedItem(from: uid, fromName: profile.displayName, fromEmoji: profile.emoji,
+                            text: text, createdAt: Date())
+        do {
+            try db.collection("groups").document(groupId)
+                .collection("feed").document(item.id)
+                .setData(from: item)
+        } catch {
+            errorMessage = "Couldn't post your cheer: \(error.localizedDescription)"
+        }
+    }
+
+    /// Adds your reaction, or takes it away if you'd already picked that emoji.
+    func toggleReaction(_ emoji: String, on item: FeedItem, in groupId: String) async {
+        guard let uid else { return }
+        let already = item.reactions[emoji]?.contains(uid) ?? false
+        do {
+            try await db.collection("groups").document(groupId)
+                .collection("feed").document(item.id)
+                .updateData([
+                    FieldPath(["reactions", emoji]): already
+                        ? FieldValue.arrayRemove([uid])
+                        : FieldValue.arrayUnion([uid]),
+                ])
+        } catch {
+            errorMessage = "Couldn't react: \(error.localizedDescription)"
+        }
+    }
+
+    func delete(_ item: FeedItem, in groupId: String) async {
+        try? await db.collection("groups").document(groupId)
+            .collection("feed").document(item.id).delete()
+    }
+
     // MARK: - Sharing your totals
 
     /// Your numbers as worked out on this phone.
@@ -322,7 +434,10 @@ final class SocialStore {
             monthMiles: progress.thisMonth,
             sideTrails: goals.map(Self.shared)
         )
-        guard stats != localStats else { return }
+        let challengeInputsChanged = dailyMiles != localDailyMiles || goals != localGoals
+        localDailyMiles = dailyMiles
+        localGoals = goals
+        guard stats != localStats || challengeInputsChanged else { return }
         localStats = stats
         pushedToGroups = []
         await pushStatsToAllGroups()
@@ -349,6 +464,7 @@ final class SocialStore {
             monthKey: Period.monthKey(now),
             monthMiles: local.monthMiles,
             sideTrails: local.sideTrails,
+            challengeTotals: challengeTotals(for: groupId, now: now),
             updatedAt: now
         )
         do {
@@ -360,6 +476,17 @@ final class SocialStore {
             // Not worth interrupting anyone; it tries again next time the app opens.
             print("Couldn't share totals with group \(groupId): \(error)")
         }
+    }
+
+    /// Your totals for this group's challenges that are running or just finished
+    /// (a two-day grace period lets the last miles of a race sync in).
+    private func challengeTotals(for groupId: String, now: Date) -> [String: Double] {
+        var totals: [String: Double] = [:]
+        for challenge in challenges[groupId] ?? [] where !challenge.isUpcoming(now) {
+            guard now < challenge.end.addingTimeInterval(2 * 24 * 3600) else { continue }
+            totals[challenge.id] = challenge.total(dailyMiles: localDailyMiles, goals: localGoals)
+        }
+        return totals
     }
 
     private static func shared(_ goal: CustomGoal) -> SharedSideTrail {
@@ -431,6 +558,16 @@ final class SocialStore {
             listener.remove()
             highFiveListeners[id] = nil
         }
+        for (id, listener) in challengeListeners where !ids.contains(id) {
+            listener.remove()
+            challengeListeners[id] = nil
+            challenges[id] = nil
+        }
+        for (id, listener) in feedListeners where !ids.contains(id) {
+            listener.remove()
+            feedListeners[id] = nil
+            feed[id] = nil
+        }
         pendingHighFives.removeAll { !ids.contains($0.groupId) }
         pushedToGroups.formIntersection(ids)
 
@@ -439,6 +576,12 @@ final class SocialStore {
         }
         for id in ids where highFiveListeners[id] == nil {
             listenToHighFives(in: id)
+        }
+        for id in ids where challengeListeners[id] == nil {
+            listenToChallenges(in: id)
+        }
+        for id in ids where feedListeners[id] == nil {
+            listenToFeed(in: id)
         }
         Task { await pushStatsToAllGroups() }
     }
@@ -469,6 +612,40 @@ final class SocialStore {
             }
     }
 
+    private func listenToChallenges(in groupId: String) {
+        // Running, upcoming, and finished in the last two weeks.
+        let cutoff = Date().addingTimeInterval(-14 * 24 * 3600)
+        challengeListeners[groupId] = db.collection("groups").document(groupId).collection("challenges")
+            .whereField("end", isGreaterThan: cutoff)
+            .addSnapshotListener { [weak self] snapshot, _ in
+                guard let snapshot else { return }
+                let found = snapshot.documents
+                    .compactMap { try? $0.data(as: Challenge.self) }
+                    .sorted { $0.start > $1.start }
+                Task { @MainActor in
+                    guard let self else { return }
+                    let before = self.challenges[groupId]?.map(\.id) ?? []
+                    self.challenges[groupId] = found
+                    // A new challenge needs your total right away.
+                    if found.map(\.id) != before {
+                        self.pushedToGroups.remove(groupId)
+                        await self.pushStats(to: groupId)
+                    }
+                }
+            }
+    }
+
+    private func listenToFeed(in groupId: String) {
+        feedListeners[groupId] = db.collection("groups").document(groupId).collection("feed")
+            .order(by: "createdAt", descending: true)
+            .limit(to: 40)
+            .addSnapshotListener { [weak self] snapshot, _ in
+                guard let snapshot else { return }
+                let items = snapshot.documents.compactMap { try? $0.data(as: FeedItem.self) }
+                Task { @MainActor in self?.feed[groupId] = items }
+            }
+    }
+
     private func stopListening() {
         groupsListener?.remove()
         groupsListener = nil
@@ -476,6 +653,10 @@ final class SocialStore {
         memberListeners = [:]
         highFiveListeners.values.forEach { $0.remove() }
         highFiveListeners = [:]
+        challengeListeners.values.forEach { $0.remove() }
+        challengeListeners = [:]
+        feedListeners.values.forEach { $0.remove() }
+        feedListeners = [:]
     }
 
     // MARK: - Helpers

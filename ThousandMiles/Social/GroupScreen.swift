@@ -154,6 +154,9 @@ struct GroupScreen: View {
                 }
                 .card()
             }
+
+            ChallengesSection(group: group, kinds: board.kinds)
+            FeedSection(group: group)
         }
         .padding(.horizontal, 16)
         .padding(.bottom, 24)
