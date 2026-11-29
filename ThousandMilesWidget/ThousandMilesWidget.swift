@@ -42,6 +42,8 @@ struct MilesProvider: AppIntentTimelineProvider {
     }
 
     private func makeEntry(goal: Int) async -> MilesEntry {
+        // Pick up colors and trail choices from Settings > Customize (shared through the App Group).
+        Customization.shared.reload()
         let daily = await loadMiles()
         let progress = YearProgress(dailyMiles: daily ?? [:], goal: Double(max(goal, 1)))
         return MilesEntry(date: Date(), progress: progress, hasData: daily != nil)
@@ -117,7 +119,7 @@ struct MilesWidgetView: View {
     /// Paper map: "MILE 847" with a little trail climbing in the corner.
     private var small: some View {
         ZStack(alignment: .topLeading) {
-            TrailMap(fraction: p.fraction, lineWidth: 6, pinSize: 14, animated: false)
+            TrailMap(fraction: p.fraction, lineWidth: 6, pinSize: 14, animated: false, sceneHeadroom: 10)
                 .frame(width: 96, height: 72)
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
             VStack(alignment: .leading, spacing: 0) {
