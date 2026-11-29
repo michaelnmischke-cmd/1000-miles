@@ -26,6 +26,7 @@ struct ProgressScreen: View {
                     signs
                     SideTrailsSection()
                     songButton
+                    LoggedMilesSection()
                     periodsSection
                     chartSection
                 }
