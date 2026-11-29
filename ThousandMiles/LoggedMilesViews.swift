@@ -243,7 +243,7 @@ struct LoggedMilesEditor: View {
                     DatePicker(trackedPart ? "Started" : "Day",
                                selection: $date,
                                in: allowedDates,
-                               displayedComponents: trackedPart ? [.date, .hourAndMinute] : [.date])
+                               displayedComponents: trackedPart ? DatePickerComponents([.date, .hourAndMinute]) : .date)
                 } footer: {
                     if unit == .kilometers, isValid {
                         Text("That's \(miles.milesText) miles.")
@@ -377,8 +377,9 @@ struct LoggedMilesEditor: View {
         entry.startTime = trackedPart ? date : nil
         entry.duration = trackedPart ? TimeInterval(durationMinutes * 60) : nil
         entry.alreadyInHealth = 0
+        let finished = entry
         Task {
-            await health.loggedMiles.save(entry)
+            await health.loggedMiles.save(finished)
             dismiss()
             // Refresh so widgets, reminders and groups pick up the new total.
             await health.refresh()
