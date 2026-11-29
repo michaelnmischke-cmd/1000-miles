@@ -12,6 +12,10 @@ struct ProgressScreen: View {
         YearProgress(dailyMiles: health.dailyMiles, goal: Double(goalMiles))
     }
 
+    private var insights: TrailInsights {
+        TrailInsights(dailyMiles: health.dailyMiles, goal: Double(goalMiles))
+    }
+
     private var dayOfYear: Int {
         Calendar.current.ordinality(of: .day, in: .year, for: Date()) ?? 1
     }
@@ -24,10 +28,15 @@ struct ProgressScreen: View {
                     header
                     trailMap
                     signs
+                    PaceSection(insights: insights)
+                    ReminderPromptCard()
+                    LandmarksSection(insights: insights)
+                    BadgesSection(insights: insights)
                     SideTrailsSection()
                     songButton
                     periodsSection
                     chartSection
+                    HistoryLink(insights: insights)
                 }
                 .padding(.horizontal, 16)
                 .padding(.bottom, 24)
@@ -41,6 +50,7 @@ struct ProgressScreen: View {
             }
             .toolbar(.hidden, for: .navigationBar)
             .refreshable { await health.refresh() }
+            .celebratesNewBadges(insights)
         }
     }
 
@@ -95,15 +105,6 @@ struct ProgressScreen: View {
                     sign(label: "To the summit", value: "\(progress.milesLeft.milesText) MI")
                     sign(label: "Daily pace", value: "\(progress.dailyPaceNeeded.milesText) MI")
                 }
-            }
-            if !progress.isComplete {
-                let ahead = progress.aheadBy
-                Label(ahead >= 0
-                      ? "\(ahead.milesText) mi ahead of pace · \(progress.daysLeft) days left"
-                      : "\(abs(ahead).milesText) mi behind pace · \(progress.daysLeft) days left",
-                      systemImage: ahead >= 0 ? "arrow.up.right" : "arrow.down.right")
-                    .font(.footnote.weight(.semibold))
-                    .foregroundStyle(ahead >= 0 ? Theme.forest : Theme.trail)
             }
         }
     }
