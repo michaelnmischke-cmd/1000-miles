@@ -51,8 +51,9 @@ enum Theme {
 
     /// Tall, condensed signage numbers and titles (SF Pro Compressed, heavy).
     /// Use with uppercase text.
+    /// Follows the number font picked in Settings > Customize.
     static func display(_ size: CGFloat, weight: Font.Weight = .black) -> Font {
-        .system(size: size, weight: weight).width(.compressed)
+        Customization.shared.numberFont.font(size: size, weight: weight)
     }
 
     /// Kept so existing calls still compile; now uses the trail-sign style.
@@ -113,26 +114,51 @@ struct TrailShape: Shape {
 }
 
 /// Wavy contour lines, like a topographic map, drawn behind a screen.
+/// Settings > Customize can swap them for a map grid or nothing.
 struct TopoBackground: View {
     var lineCount = 12
 
     var body: some View {
-        // Read the color here, not inside the Canvas, so a new color scheme redraws the lines.
+        // Read these here, not inside the Canvas, so a new choice redraws the lines.
         let lineColor = Theme.contour
+        let style = Customization.shared.mapBackground
         Canvas { context, size in
-            let gap = size.height / CGFloat(lineCount)
-            for i in 0..<lineCount {
-                let y = gap * (CGFloat(i) + 0.6)
-                let w = size.width
-                var line = Path()
-                line.move(to: CGPoint(x: -20, y: y + 20))
-                line.addCurve(to: CGPoint(x: w * 0.68, y: y - 10),
-                              control1: CGPoint(x: w * 0.23, y: y - 30),
-                              control2: CGPoint(x: w * 0.45, y: y + 40))
-                line.addCurve(to: CGPoint(x: w + 20, y: y - 20),
-                              control1: CGPoint(x: w * 0.85, y: y - 40),
-                              control2: CGPoint(x: w * 0.95, y: y + 10))
-                context.stroke(line, with: .color(lineColor), lineWidth: 1)
+            switch style {
+            case .plain:
+                break
+            case .grid:
+                let gap: CGFloat = 28
+                var x: CGFloat = gap / 2
+                while x < size.width {
+                    var line = Path()
+                    line.move(to: CGPoint(x: x, y: 0))
+                    line.addLine(to: CGPoint(x: x, y: size.height))
+                    context.stroke(line, with: .color(lineColor), lineWidth: 0.75)
+                    x += gap
+                }
+                var y: CGFloat = gap / 2
+                while y < size.height {
+                    var line = Path()
+                    line.move(to: CGPoint(x: 0, y: y))
+                    line.addLine(to: CGPoint(x: size.width, y: y))
+                    context.stroke(line, with: .color(lineColor), lineWidth: 0.75)
+                    y += gap
+                }
+            case .contours:
+                let gap = size.height / CGFloat(lineCount)
+                for i in 0..<lineCount {
+                    let y = gap * (CGFloat(i) + 0.6)
+                    let w = size.width
+                    var line = Path()
+                    line.move(to: CGPoint(x: -20, y: y + 20))
+                    line.addCurve(to: CGPoint(x: w * 0.68, y: y - 10),
+                                  control1: CGPoint(x: w * 0.23, y: y - 30),
+                                  control2: CGPoint(x: w * 0.45, y: y + 40))
+                    line.addCurve(to: CGPoint(x: w + 20, y: y - 20),
+                                  control1: CGPoint(x: w * 0.85, y: y - 40),
+                                  control2: CGPoint(x: w * 0.95, y: y + 10))
+                    context.stroke(line, with: .color(lineColor), lineWidth: 1)
+                }
             }
         }
         .allowsHitTesting(false)

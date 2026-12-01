@@ -18,6 +18,11 @@ struct TrailMap: View {
     var showsScene = true
     /// How far the mountain picture reaches above the trail's top, leaving sky around the summit.
     var sceneHeadroom: CGFloat = 34
+    /// How far the picture reaches past the trail's sides and bottom (default: 30% of the headroom).
+    var sceneMargin: CGFloat? = nil
+    var sceneCornerRadius: CGFloat = 14
+    /// Shows the mountain even when Settings > Customize says "Trail map" (the Mountain widget style).
+    var forcesMountain = false
 
     @State private var shown: Double = 0
 
@@ -25,16 +30,17 @@ struct TrailMap: View {
 
     var body: some View {
         let look = Customization.shared
-        let onMountain = showsScene && look.backdrop == .mountain
+        let onMountain = forcesMountain || (showsScene && look.backdrop == .mountain)
+        let width = lineWidth * look.trailWidth.scale
         GeometryReader { geo in
             let rect = CGRect(origin: .zero, size: geo.size)
             let here = TrailShape.point(at: drawn, in: rect)
             ZStack(alignment: .topLeading) {
                 TrailShape()
-                    .stroke(onMountain ? Theme.ink.opacity(0.45) : Theme.path, style: StrokeStyle(lineWidth: lineWidth, lineCap: .round, dash: [0.5, lineWidth * 1.8]))
+                    .stroke(onMountain ? Theme.ink.opacity(0.45) : Theme.path, style: StrokeStyle(lineWidth: width, lineCap: .round, dash: [0.5, width * 1.8]))
                 TrailShape()
                     .trim(from: 0, to: max(drawn, 0.001))
-                    .stroke(Theme.trail, style: StrokeStyle(lineWidth: lineWidth, lineCap: .round, lineJoin: .round))
+                    .stroke(Theme.trail, style: StrokeStyle(lineWidth: width, lineCap: .round, lineJoin: .round))
 
                 ForEach(Array(milestones.enumerated()), id: \.offset) { _, m in
                     let pt = TrailShape.point(at: m.fraction, in: rect)
@@ -69,10 +75,10 @@ struct TrailMap: View {
         .background {
             if onMountain {
                 // A little bigger than the trail so the summit marker has sky around it.
-                let margin = sceneHeadroom * 0.3
+                let margin = sceneMargin ?? sceneHeadroom * 0.3
                 TrailBackdrop(sky: look.sky, mountain: look.mountain,
                               showsTrees: look.showsTrees, showsClouds: look.showsClouds,
-                              top: sceneHeadroom, margin: margin)
+                              top: sceneHeadroom, margin: margin, cornerRadius: sceneCornerRadius)
                     .padding(.horizontal, -margin)
                     .padding(.top, -sceneHeadroom)
                     .padding(.bottom, -margin)

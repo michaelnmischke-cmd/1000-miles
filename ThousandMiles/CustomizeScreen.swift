@@ -33,6 +33,35 @@ struct CustomizeScreen: View {
             }
 
             Section {
+                VStack(alignment: .leading, spacing: 8) {
+                    Text("Numbers and titles")
+                    HStack(spacing: 6) {
+                        ForEach(NumberFont.allCases) { font in
+                            FontChoice(font: font, isSelected: look.numberFont == font) {
+                                look.numberFont = font
+                            }
+                        }
+                    }
+                }
+                .padding(.vertical, 4)
+
+                Picker("Background", selection: $look.mapBackground) {
+                    ForEach(MapBackground.allCases) { Text($0.title).tag($0) }
+                }
+            } header: {
+                Text("Type and background")
+            }
+
+            Section {
+                AppIconPicker()
+                    .padding(.vertical, 6)
+            } header: {
+                Text("App icon")
+            } footer: {
+                Text("Your iPhone will show a short note that the icon changed.")
+            }
+
+            Section {
                 Picker("Picture", selection: $look.backdrop.animation()) {
                     ForEach(SceneBackdrop.allCases) { Text($0.title).tag($0) }
                 }
@@ -73,7 +102,20 @@ struct CustomizeScreen: View {
                 }
                 .padding(.vertical, 4)
 
+                Picker("Trail line", selection: $look.trailWidth) {
+                    ForEach(TrailWidth.allCases) { Text($0.title).tag($0) }
+                }
+                .pickerStyle(.segmented)
+
                 Toggle("Milestone signs", isOn: $look.showsSigns)
+            }
+
+            Section {
+                Text("Long-press a 1000 Miles widget on your Home Screen, tap Edit Widget, then pick a Style: Classic trail, Progress ring, Big number or Mountain. Each widget can have its own style.")
+                    .font(.footnote)
+                    .foregroundStyle(Theme.inkMuted)
+            } header: {
+                Text("Widget styles")
             }
 
             Section {
@@ -112,6 +154,84 @@ struct CustomizeScreen: View {
             .padding(.top, look.backdrop == .mountain ? 34 : 14)
             .padding(.horizontal, 10)
             .padding(.bottom, 8)
+        }
+    }
+}
+
+/// A button showing "847" in one of the number fonts.
+private struct FontChoice: View {
+    let font: NumberFont
+    let isSelected: Bool
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            VStack(spacing: 4) {
+                Text("847")
+                    .font(font.font(size: 26, weight: .black))
+                    .foregroundStyle(isSelected ? .white : Theme.ink)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.6)
+                    .frame(maxWidth: .infinity, minHeight: 44)
+                    .background(isSelected ? Theme.trail : Theme.track, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+                Text(font.title)
+                    .font(.caption2.weight(.semibold))
+                    .foregroundStyle(isSelected ? Theme.ink : Theme.inkMuted)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+            }
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("\(font.title) font")
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
+    }
+}
+
+/// The app icon in each color scheme. Trailhead is the main icon; the others are
+/// alternate icons in Assets (AppIcon-Glacier and so on).
+private struct AppIconPicker: View {
+    @State private var current: String? = UIApplication.shared.alternateIconName
+
+    var body: some View {
+        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 3), spacing: 14) {
+            ForEach(ColorPalette.allCases) { palette in
+                let name: String? = palette == .trailhead ? nil : "AppIcon-\(palette.title)"
+                let isSelected = current == name
+                Button {
+                    choose(name)
+                } label: {
+                    VStack(spacing: 5) {
+                        Image("IconPreview-\(palette.title)")
+                            .resizable()
+                            .scaledToFit()
+                            .frame(width: 60, height: 60)
+                            .clipShape(RoundedRectangle(cornerRadius: 13.5, style: .continuous))
+                            .padding(3)
+                            .overlay(
+                                RoundedRectangle(cornerRadius: 16, style: .continuous)
+                                    .strokeBorder(isSelected ? Theme.trail : .clear, lineWidth: 2.5)
+                            )
+                        Text(palette.title)
+                            .font(.caption2.weight(.semibold))
+                            .foregroundStyle(isSelected ? Theme.ink : Theme.inkMuted)
+                    }
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("\(palette.title) icon")
+                .accessibilityAddTraits(isSelected ? .isSelected : [])
+            }
+        }
+    }
+
+    private func choose(_ name: String?) {
+        Task { @MainActor in
+            guard UIApplication.shared.supportsAlternateIcons, name != UIApplication.shared.alternateIconName else { return }
+            do {
+                try await UIApplication.shared.setAlternateIconName(name)
+                current = name
+            } catch {
+                current = UIApplication.shared.alternateIconName
+            }
         }
     }
 }

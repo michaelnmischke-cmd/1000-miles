@@ -82,7 +82,7 @@ Pick any iPhone simulator from the device menu and press Play. Make sure a Team 
 
 ## Make the widget use your custom colors
 
-Settings > Customize changes the app right away. The home screen widget can only see those choices once the app and widget share an App Group, which needs the paid Apple Developer account. Until then the widget keeps the original Trailhead look.
+Settings > Customize the look changes the app right away (colors, fonts, background, app icon, trail picture). Each home screen widget also has its own **Style** (Classic trail, Progress ring, Big number, Mountain): long-press the widget, tap **Edit Widget**, pick a Style. That part works without the paid account. The home screen widget can only see those choices once the app and widget share an App Group, which needs the paid Apple Developer account. Until then the widget keeps the original Trailhead look.
 
 Once your paid account is active:
 

@@ -29,6 +29,9 @@ final class Customization {
     var showsSigns = true { didSet { save(showsSigns, Keys.signs) } }
     var marker: TrailMarker = .dot { didSet { save(marker.rawValue, Keys.marker) } }
     var summit: SummitMarker = .sign { didSet { save(summit.rawValue, Keys.summit) } }
+    var numberFont: NumberFont = .trailSign { didSet { save(numberFont.rawValue, Keys.numberFont) } }
+    var mapBackground: MapBackground = .contours { didSet { save(mapBackground.rawValue, Keys.mapBackground) } }
+    var trailWidth: TrailWidth = .regular { didSet { save(trailWidth.rawValue, Keys.trailWidth) } }
 
     @ObservationIgnored private var isLoading = false
 
@@ -49,6 +52,9 @@ final class Customization {
         showsSigns = d.object(forKey: Keys.signs) as? Bool ?? true
         marker = TrailMarker(rawValue: d.string(forKey: Keys.marker) ?? "") ?? .dot
         summit = SummitMarker(rawValue: d.string(forKey: Keys.summit) ?? "") ?? .sign
+        numberFont = NumberFont(rawValue: d.string(forKey: Keys.numberFont) ?? "") ?? .trailSign
+        mapBackground = MapBackground(rawValue: d.string(forKey: Keys.mapBackground) ?? "") ?? .contours
+        trailWidth = TrailWidth(rawValue: d.string(forKey: Keys.trailWidth) ?? "") ?? .regular
     }
 
     /// Back to the original Trailhead look.
@@ -63,6 +69,9 @@ final class Customization {
         showsSigns = true
         marker = .dot
         summit = .sign
+        numberFont = .trailSign
+        mapBackground = .contours
+        trailWidth = .regular
     }
 
     private func save(_ value: Any, _ key: String) {
@@ -84,6 +93,9 @@ final class Customization {
         static let signs = "custom.signs"
         static let marker = "custom.marker"
         static let summit = "custom.summit"
+        static let numberFont = "custom.numberFont"
+        static let mapBackground = "custom.mapBackground"
+        static let trailWidth = "custom.trailWidth"
     }
 }
 
@@ -207,6 +219,61 @@ enum SummitMarker: String, CaseIterable, Identifiable {
         case .sign: "signpost.right.fill"
         case .flag: "flag.fill"
         case .star: "star.fill"
+        }
+    }
+}
+
+/// The typeface for big numbers and titles ("MILE 847", sign values, widget numbers).
+enum NumberFont: String, CaseIterable, Identifiable {
+    case trailSign, rounded, serif, typewriter
+    var id: String { rawValue }
+    var title: String {
+        switch self {
+        case .trailSign: "Trail sign"
+        case .rounded: "Rounded"
+        case .serif: "Classic"
+        case .typewriter: "Typewriter"
+        }
+    }
+    func font(size: CGFloat, weight: Font.Weight) -> Font {
+        switch self {
+        case .trailSign: .system(size: size, weight: weight).width(.compressed)
+        // The wider fonts are drawn a little smaller so numbers still fit.
+        case .rounded: .system(size: size * 0.82, weight: weight, design: .rounded)
+        case .serif: .system(size: size * 0.82, weight: weight == .black ? .heavy : weight, design: .serif)
+        case .typewriter: .system(size: size * 0.74, weight: weight == .black ? .heavy : weight, design: .monospaced)
+        }
+    }
+}
+
+/// The pattern behind each screen.
+enum MapBackground: String, CaseIterable, Identifiable {
+    case contours, grid, plain
+    var id: String { rawValue }
+    var title: String {
+        switch self {
+        case .contours: "Topo lines"
+        case .grid: "Map grid"
+        case .plain: "Plain"
+        }
+    }
+}
+
+enum TrailWidth: String, CaseIterable, Identifiable {
+    case thin, regular, bold
+    var id: String { rawValue }
+    var title: String {
+        switch self {
+        case .thin: "Thin"
+        case .regular: "Regular"
+        case .bold: "Bold"
+        }
+    }
+    var scale: CGFloat {
+        switch self {
+        case .thin: 0.6
+        case .regular: 1
+        case .bold: 1.5
         }
     }
 }

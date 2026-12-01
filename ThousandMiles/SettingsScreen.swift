@@ -13,10 +13,10 @@ struct SettingsScreen: View {
                     NavigationLink {
                         CustomizeScreen()
                     } label: {
-                        Label("Customize colors and trail", systemImage: "paintpalette.fill")
+                        Label("Customize the look", systemImage: "paintpalette.fill")
                     }
                 } footer: {
-                    Text("Pick a color scheme for the app and widgets, and choose the mountain, sky and markers on your trail.")
+                    Text("Colors, fonts, app icon, background, and the mountain, sky and markers on your trail.")
                 }
 
                 Section {
