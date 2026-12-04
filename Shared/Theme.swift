@@ -6,35 +6,41 @@ import UIKit
 /// Lives in Shared/ so the app and the widget use the same colors and shapes.
 enum Theme {
     // MARK: Colors (light / dark)
+    //
+    // These follow the color scheme picked in Settings > Customize (Shared/Palettes.swift).
+    // Reading them inside a view's body makes that view redraw when the scheme changes.
+
+    /// The color scheme in use.
+    static var palette: PaletteColors { Customization.shared.palette.colors }
 
     /// Screen background, like a paper map.
-    static let paper = dynamic(light: 0xE4EADF, dark: 0x0F1813)
+    static var paper: Color { palette.paper }
     /// Main text and lines.
-    static let ink = dynamic(light: 0x1C2A22, dark: 0xE4EADF)
+    static var ink: Color { palette.ink }
     /// Secondary text and small labels.
-    static let inkMuted = dynamic(light: 0x5C6E61, dark: 0x8FA596)
+    static var inkMuted: Color { palette.inkMuted }
     /// Topographic contour lines behind each screen.
-    static let contour = dynamic(light: 0xB4C3B1, dark: 0x1F3027)
+    static var contour: Color { palette.contour }
     /// The walked part of the trail, the "you" pin and the app's accent color.
-    static let trail = dynamic(light: 0xC8452C, dark: 0xFF6B4A)
+    static var trail: Color { palette.trail }
     /// The part of the trail still ahead (drawn dotted), and dashed dividers.
-    static let path = dynamic(light: 0x9FB0A3, dark: 0x3D5246)
+    static var path: Color { palette.path }
     /// Background of rings and bars.
-    static let track = dynamic(light: 0xC9D3C4, dark: 0x24372D)
+    static var track: Color { palette.track }
     /// Second accent: ahead of pace, goal rings, high fives.
-    static let forest = dynamic(light: 0x2F5D46, dark: 0x7FC79B)
+    static var forest: Color { palette.forest }
     /// Wooden trail-sign plates.
-    static let signWood = dynamic(light: 0x3E2A1F, dark: 0x4A3324)
+    static var signWood: Color { palette.signWood }
     /// Text on trail signs.
-    static let signText = Color(hex: 0xF1E6C8)
+    static var signText: Color { palette.signText }
     /// Trail-blaze yellow: selected tab, progress on wooden signs.
-    static let blaze = Color(hex: 0xF2C14E)
-    static let tabBar = dynamic(light: 0x1C2A22, dark: 0x070D0A)
-    static let tabInactive = dynamic(light: 0x9DB2A3, dark: 0x6F8577)
+    static var blaze: Color { palette.blaze }
+    static var tabBar: Color { palette.tabBar }
+    static var tabInactive: Color { palette.tabInactive }
 
     /// Kept for older call sites: "good" means ahead of pace, "behind" means behind.
-    static let good = forest
-    static let behind = trail
+    static var good: Color { forest }
+    static var behind: Color { trail }
 
     /// Colors for side-trail goal rings, cycling forest, trail, muted ink.
     static func goalColor(_ index: Int) -> Color {
@@ -45,20 +51,14 @@ enum Theme {
 
     /// Tall, condensed signage numbers and titles (SF Pro Compressed, heavy).
     /// Use with uppercase text.
+    /// Follows the number font picked in Settings > Customize.
     static func display(_ size: CGFloat, weight: Font.Weight = .black) -> Font {
-        .system(size: size, weight: weight).width(.compressed)
+        Customization.shared.numberFont.font(size: size, weight: weight)
     }
 
     /// Kept so existing calls still compile; now uses the trail-sign style.
     static func bigNumber(_ size: CGFloat) -> Font { display(size) }
 
-    // MARK: Helpers
-
-    private static func dynamic(light: UInt32, dark: UInt32) -> Color {
-        Color(UIColor { traits in
-            UIColor(hex: traits.userInterfaceStyle == .dark ? dark : light)
-        })
-    }
 }
 
 extension UIColor {
@@ -116,24 +116,51 @@ struct TrailShape: Shape {
 }
 
 /// Wavy contour lines, like a topographic map, drawn behind a screen.
+/// Settings > Customize can swap them for a map grid or nothing.
 struct TopoBackground: View {
     var lineCount = 12
 
     var body: some View {
+        // Read these here, not inside the Canvas, so a new choice redraws the lines.
+        let lineColor = Theme.contour
+        let style = Customization.shared.mapBackground
         Canvas { context, size in
-            let gap = size.height / CGFloat(lineCount)
-            for i in 0..<lineCount {
-                let y = gap * (CGFloat(i) + 0.6)
-                let w = size.width
-                var line = Path()
-                line.move(to: CGPoint(x: -20, y: y + 20))
-                line.addCurve(to: CGPoint(x: w * 0.68, y: y - 10),
-                              control1: CGPoint(x: w * 0.23, y: y - 30),
-                              control2: CGPoint(x: w * 0.45, y: y + 40))
-                line.addCurve(to: CGPoint(x: w + 20, y: y - 20),
-                              control1: CGPoint(x: w * 0.85, y: y - 40),
-                              control2: CGPoint(x: w * 0.95, y: y + 10))
-                context.stroke(line, with: .color(Theme.contour), lineWidth: 1)
+            switch style {
+            case .plain:
+                break
+            case .grid:
+                let gap: CGFloat = 28
+                var x: CGFloat = gap / 2
+                while x < size.width {
+                    var line = Path()
+                    line.move(to: CGPoint(x: x, y: 0))
+                    line.addLine(to: CGPoint(x: x, y: size.height))
+                    context.stroke(line, with: .color(lineColor), lineWidth: 0.75)
+                    x += gap
+                }
+                var y: CGFloat = gap / 2
+                while y < size.height {
+                    var line = Path()
+                    line.move(to: CGPoint(x: 0, y: y))
+                    line.addLine(to: CGPoint(x: size.width, y: y))
+                    context.stroke(line, with: .color(lineColor), lineWidth: 0.75)
+                    y += gap
+                }
+            case .contours:
+                let gap = size.height / CGFloat(lineCount)
+                for i in 0..<lineCount {
+                    let y = gap * (CGFloat(i) + 0.6)
+                    let w = size.width
+                    var line = Path()
+                    line.move(to: CGPoint(x: -20, y: y + 20))
+                    line.addCurve(to: CGPoint(x: w * 0.68, y: y - 10),
+                                  control1: CGPoint(x: w * 0.23, y: y - 30),
+                                  control2: CGPoint(x: w * 0.45, y: y + 40))
+                    line.addCurve(to: CGPoint(x: w + 20, y: y - 20),
+                                  control1: CGPoint(x: w * 0.85, y: y - 40),
+                                  control2: CGPoint(x: w * 0.95, y: y + 10))
+                    context.stroke(line, with: .color(lineColor), lineWidth: 1)
+                }
             }
         }
         .allowsHitTesting(false)

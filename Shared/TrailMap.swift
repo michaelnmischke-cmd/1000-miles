@@ -14,6 +14,15 @@ struct TrailMap: View {
     var pinSize: CGFloat = 12
     /// Widgets are still images, so they skip the fill-up animation.
     var animated = true
+    /// Draws the picture chosen in Settings > Customize (mountain, sky, trees) behind the trail.
+    var showsScene = true
+    /// How far the mountain picture reaches above the trail's top, leaving sky around the summit.
+    var sceneHeadroom: CGFloat = 34
+    /// How far the picture reaches past the trail's sides and bottom (default: 30% of the headroom).
+    var sceneMargin: CGFloat? = nil
+    var sceneCornerRadius: CGFloat = 14
+    /// Shows the mountain even when Settings > Customize says "Trail map" (the Mountain widget style).
+    var forcesMountain = false
     /// Friends on the same trail, drawn as emoji at their own share of their goal.
     var hikers: [TrailHiker] = []
     /// False hides the "you" pin and the walked line, for a group trail
@@ -26,23 +35,31 @@ struct TrailMap: View {
     private var drawn: Double { animated ? shown : min(max(fraction, 0), 1) }
 
     var body: some View {
+        let look = Customization.shared
+        let onMountain = forcesMountain || (showsScene && look.backdrop == .mountain)
+        let width = lineWidth * look.trailWidth.scale
         GeometryReader { geo in
             let rect = CGRect(origin: .zero, size: geo.size)
             let here = TrailShape.point(at: drawn, in: rect)
             ZStack(alignment: .topLeading) {
                 TrailShape()
-                    .stroke(Theme.path, style: StrokeStyle(lineWidth: lineWidth, lineCap: .round, dash: [0.5, lineWidth * 1.8]))
+                    .stroke(onMountain ? Theme.ink.opacity(0.45) : Theme.path, style: StrokeStyle(lineWidth: width, lineCap: .round, dash: [0.5, width * 1.8]))
                 if showsYou {
                     TrailShape()
                         .trim(from: 0, to: max(drawn, 0.001))
-                        .stroke(Theme.trail, style: StrokeStyle(lineWidth: lineWidth, lineCap: .round, lineJoin: .round))
+                        .stroke(Theme.trail, style: StrokeStyle(lineWidth: width, lineCap: .round, lineJoin: .round))
                 }
 
                 ForEach(Array(milestones.enumerated()), id: \.offset) { _, m in
                     let pt = TrailShape.point(at: m.fraction, in: rect)
-                    MilestoneSign(text: m.label, isSummit: m.fraction >= 1)
-                        // The sign's post ends on the trail.
-                        .position(x: pt.x, y: pt.y - 12.5)
+                    if m.fraction >= 1 {
+                        let summit = SummitMarkerView(style: look.summit, label: m.label)
+                        summit.position(x: pt.x, y: pt.y - summit.height / 2)
+                    } else if look.showsSigns {
+                        MilestoneSign(text: m.label)
+                            // The sign's post ends on the trail.
+                            .position(x: pt.x, y: pt.y - 12.5)
+                    }
                 }
 
                 ForEach(TrailHiker.placed(hikers, in: rect)) { spot in
@@ -53,14 +70,7 @@ struct TrailMap: View {
 
                 if showsYou {
                     // "You are here"
-                    Circle()
-                        .fill(Theme.trail.opacity(0.25))
-                        .frame(width: pinSize * 1.9, height: pinSize * 1.9)
-                        .position(here)
-                    Circle()
-                        .fill(Theme.trail)
-                        .overlay(Circle().strokeBorder(.white, lineWidth: max(pinSize / 6, 1.5)))
-                        .frame(width: pinSize, height: pinSize)
+                    YouMarker(style: look.marker, size: pinSize)
                         .position(here)
 
                     if let youLabel {
@@ -76,6 +86,18 @@ struct TrailMap: View {
                             .position(x: here.x > rect.midX ? here.x - 50 : here.x + 50, y: here.y)
                     }
                 }
+            }
+        }
+        .background {
+            if onMountain {
+                // A little bigger than the trail so the summit marker has sky around it.
+                let margin = sceneMargin ?? sceneHeadroom * 0.3
+                TrailBackdrop(sky: look.sky, mountain: look.mountain,
+                              showsTrees: look.showsTrees, showsClouds: look.showsClouds,
+                              top: sceneHeadroom, margin: margin, cornerRadius: sceneCornerRadius)
+                    .padding(.horizontal, -margin)
+                    .padding(.top, -sceneHeadroom)
+                    .padding(.bottom, -margin)
             }
         }
         .onAppear {
@@ -158,12 +180,7 @@ struct HikerBadge: View {
         TrailMap(
             fraction: 0.847,
             milestones: [(0.1, "100"), (0.25, "250"), (0.5, "500"), (0.75, "750"), (1, "1000")],
-            youLabel: "You · 847.3",
-            hikers: [
-                TrailHiker(id: "a", name: "Mom", emoji: "🦊", fraction: 0.62),
-                TrailHiker(id: "b", name: "Dad", emoji: "🐻", fraction: 0.63),
-                TrailHiker(id: "c", name: "Sam", emoji: "🐢", fraction: 0.3),
-            ]
+            youLabel: "You · 847.3"
         )
         .frame(height: 220)
         .padding()
