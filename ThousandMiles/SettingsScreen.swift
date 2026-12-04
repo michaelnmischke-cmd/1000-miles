@@ -10,6 +10,16 @@ struct SettingsScreen: View {
         NavigationStack {
             Form {
                 Section {
+                    NavigationLink {
+                        CustomizeScreen()
+                    } label: {
+                        Label("Customize the look", systemImage: "paintpalette.fill")
+                    }
+                } footer: {
+                    Text("Colors, fonts, app icon, background, and the mountain, sky and markers on your trail.")
+                }
+
+                Section {
                     Picker("Quick pick", selection: $goalMiles) {
                         ForEach(presets, id: \.self) { miles in
                             Text("\(miles)").tag(miles)
