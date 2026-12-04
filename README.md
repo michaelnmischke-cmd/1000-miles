@@ -111,4 +111,20 @@ Pick any iPhone simulator from the device menu and press Play. Make sure a Team 
 | `ThousandMiles/SettingsScreen.swift` | Goal setting |
 | `ThousandMiles/OnboardingView.swift` | Welcome screen and Health permission |
 | `Shared/Theme.swift` | Colors, fonts and card style |
+| `Shared/Palettes.swift` | The color schemes in Settings > Customize |
+| `Shared/Customization.swift` | Saved look choices (colors, light/dark, scene, markers), shared with the widget |
+| `Shared/TrailScene.swift` | Mountain, sky, trees and the trail markers |
+| `ThousandMiles/CustomizeScreen.swift` | Settings > Customize |
 | `Config/` | HealthKit settings for the app and the widget |
+
+## Make the widget use your custom colors
+
+Settings > Customize the look changes the app right away (colors, fonts, background, app icon, trail picture). Each home screen widget also has its own **Style** (Classic trail, Progress ring, Big number, Mountain): long-press the widget, tap **Edit Widget**, pick a Style. That part works without the paid account. The home screen widget can only see those choices once the app and widget share an App Group, which needs the paid Apple Developer account. Until then the widget keeps the original Trailhead look.
+
+Once your paid account is active:
+
+1. In Xcode, click the blue **ThousandMiles** project at the top of the left sidebar.
+2. Under **Targets**, click **ThousandMiles**, then the **Signing & Capabilities** tab.
+3. Click **+ Capability**, double-click **App Groups**, then click **+** under App Groups and type `group.app.thousandmiles`.
+4. Under **Targets**, click **ThousandMilesWidgetExtension** and repeat step 3, ticking the same `group.app.thousandmiles`.
+5. Run the app again, change a color in Settings > Customize, and the widget follows within a few seconds.

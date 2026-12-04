@@ -31,6 +31,8 @@ struct RootView: View {
             }
         }
         .tint(Theme.trail)
+        .preferredColorScheme(Customization.shared.appearance.colorScheme)
+        .onChange(of: Customization.shared.palette) { MainTabView.applyTabBarLook() }
         .task {
             if healthAccessRequested { await health.refresh() }
         }
@@ -44,7 +46,12 @@ struct RootView: View {
 
 struct MainTabView: View {
     init() {
-        // Dark trail-map tab bar with a trail-blaze yellow selected tab.
+        Self.applyTabBarLook()
+    }
+
+    /// Dark trail-map tab bar with a trail-blaze yellow selected tab, in the chosen color scheme.
+    /// Also repaints a tab bar that's already on screen when the scheme changes.
+    static func applyTabBarLook() {
         let look = UITabBarAppearance()
         look.configureWithOpaqueBackground()
         look.backgroundColor = UIColor(Theme.tabBar)
@@ -57,6 +64,21 @@ struct MainTabView: View {
         }
         UITabBar.appearance().standardAppearance = look
         UITabBar.appearance().scrollEdgeAppearance = look
+
+        let windows = UIApplication.shared.connectedScenes
+            .compactMap { $0 as? UIWindowScene }
+            .flatMap(\.windows)
+        for window in windows {
+            for bar in tabBars(in: window) {
+                bar.standardAppearance = look
+                bar.scrollEdgeAppearance = look
+            }
+        }
+    }
+
+    private static func tabBars(in view: UIView) -> [UITabBar] {
+        if let bar = view as? UITabBar { return [bar] }
+        return view.subviews.flatMap { tabBars(in: $0) }
     }
 
     var body: some View {
