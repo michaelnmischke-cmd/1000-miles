@@ -5,6 +5,8 @@ struct ProgressScreen: View {
     @Environment(HealthStore.self) private var health
     @Environment(\.openURL) private var openURL
     @AppStorage(SettingsKeys.goalMiles) private var goalMiles = 1000
+    /// The week bar you tapped in "Miles per week", by its start date.
+    @State private var selectedWeek: Date?
 
     private static let songURL = URL(string: "https://www.youtube.com/watch?v=tbNlMtqrYS0")!
 
@@ -200,23 +202,42 @@ struct ProgressScreen: View {
                     .foregroundStyle(Theme.inkMuted)
                     .frame(maxWidth: .infinity, minHeight: 120)
             } else {
+                let weeks = progress.weeks
+                let selected = weeks.first { $0.weekStart == selectedWeek }
                 Chart {
-                    ForEach(progress.weeks) { week in
+                    ForEach(weeks) { week in
                         BarMark(
                             x: .value("Week", week.weekStart, unit: .weekOfYear),
                             y: .value("Miles", week.miles)
                         )
                         .foregroundStyle(Theme.trail)
+                        .opacity(selected == nil || selected?.id == week.id ? 1 : 0.35)
                         .cornerRadius(2)
+                        .accessibilityLabel("Week of \(week.weekStart.formatted(.dateTime.month(.abbreviated).day()))")
+                        .accessibilityValue("\(week.miles.milesText) miles")
                     }
                     RuleMark(y: .value("Weekly target", progress.weeklyTarget))
                         .lineStyle(StrokeStyle(lineWidth: 1, dash: [4, 4]))
                         .foregroundStyle(Theme.inkMuted)
                         .annotation(position: .top, alignment: .leading) {
-                            Text("\(progress.weeklyTarget.milesText) mi/week on pace")
-                                .font(.caption2)
-                                .foregroundStyle(Theme.inkMuted)
+                            if selected == nil {
+                                Text("\(progress.weeklyTarget.milesText) mi/week on pace")
+                                    .font(.caption2)
+                                    .foregroundStyle(Theme.inkMuted)
+                            }
                         }
+                    if let selected {
+                        RuleMark(x: .value("Week", selected.weekStart, unit: .weekOfYear))
+                            .foregroundStyle(.clear)
+                            .annotation(position: .top, spacing: 0,
+                                        overflowResolution: .init(x: .fit(to: .chart), y: .disabled)) {
+                                ChartCallout(title: "Week of \(selected.weekStart.formatted(.dateTime.month(.abbreviated).day()))",
+                                             value: "\(selected.miles.milesText) mi")
+                            }
+                    }
+                }
+                .chartTapSelection($selectedWeek) { date in
+                    barStart(for: date, in: weeks.map(\.weekStart), unit: .weekOfYear)
                 }
                 .chartXAxis {
                     AxisMarks(values: .stride(by: .month)) { _ in
@@ -231,6 +252,7 @@ struct ProgressScreen: View {
                     }
                 }
                 .frame(height: 160)
+                .padding(.top, 28)
             }
         }
         .card()
