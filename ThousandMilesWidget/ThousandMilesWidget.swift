@@ -123,6 +123,7 @@ struct MilesWidgetView: View {
             switch family {
             case .accessoryCircular: circular
             case .accessoryRectangular: rectangular
+            case .accessoryInline: inline
             case .systemMedium:
                 switch entry.style {
                 case .classic: medium
@@ -384,7 +385,7 @@ struct MilesWidgetView: View {
         Gauge(value: p.fraction) {
             Image(systemName: "figure.hiking")
         } currentValueLabel: {
-            Text(p.total.wholeText)
+            Text(entry.hasData ? p.total.wholeText : "–")
                 .font(Theme.display(16))
                 .minimumScaleFactor(0.5)
         }
@@ -401,6 +402,15 @@ struct MilesWidgetView: View {
                 .font(Theme.display(20, weight: .heavy))
             Gauge(value: p.fraction) { EmptyView() }
                 .gaugeStyle(.accessoryLinearCapacity)
+        }
+    }
+
+    /// One line above the clock on the lock screen, e.g. "847 of 1,000 mi".
+    private var inline: some View {
+        Label {
+            Text(entry.hasData ? "\(p.total.wholeText) of \(p.goal.wholeText) mi" : "1000 Miles")
+        } icon: {
+            Image(systemName: "figure.hiking")
         }
     }
 }
@@ -451,7 +461,7 @@ struct ThousandMilesWidget: Widget {
         }
         .configurationDisplayName("1000 Miles")
         .description("Your progress toward this year's goal.")
-        .supportedFamilies([.systemSmall, .systemMedium, .accessoryCircular, .accessoryRectangular])
+        .supportedFamilies([.systemSmall, .systemMedium, .accessoryCircular, .accessoryRectangular, .accessoryInline])
     }
 }
 

@@ -45,10 +45,42 @@ With a free Apple ID, the app stops opening after 7 days. Just plug in and press
 
 1. On your Home Screen, touch and hold an empty spot until the apps jiggle, then tap **Edit > Add Widget** (or the **+** in the corner).
 2. Search for **1000 Miles**, pick the small or medium size, and tap **Add Widget**.
-3. For the lock screen, touch and hold the lock screen, tap **Customize > Lock Screen**, tap the widget area under the clock, and add **1000 Miles**.
+3. For the lock screen, see [Lock screen widgets](#lock-screen-widgets) below.
 4. If you changed your goal in the app, touch and hold the widget, tap **Edit Widget**, and enter the same goal.
 
 Widgets update every 15 minutes or so, and right away whenever you open the app.
+
+### Lock screen widgets
+
+There are three: a ring with your miles (circle), miles and percent with a bar (rectangle), and one line of text above the clock like "847 of 1,000 mi" (inline). To add them, touch and hold the lock screen, tap **Customize > Lock Screen**, then tap the widget area under the clock (for the circle and rectangle) or the date above the clock (for the inline one), and pick **1000 Miles**.
+
+### Apple Watch app and complications
+
+The Watch app shows a ring toward your goal plus today, this week, miles to go and whether you're ahead or behind. The complications come in four shapes: circle, corner, rectangle (also shows in the Smart Stack when you turn the Digital Crown) and one line of text.
+
+The Watch only keeps about a week of Health data, so the iPhone sends your whole year to the Watch every time the iPhone app refreshes. Today's miles also keep updating from the Watch's own Health data in between. If the Watch says "Open 1000 Miles on your iPhone", do just that once.
+
+The Watch app needs the paid Apple Developer Program, because the app and its complications share their numbers through an App Group, which free accounts can't use.
+
+**One-time setup in Xcode**
+
+1. Make sure the watchOS part of Xcode is installed: choose **Xcode > Settings… > Components** (called **Platforms** in older Xcode). If **watchOS** shows a **Get** button, click it and wait for the download. Without it, building the iPhone app stops with "watchOS is not installed".
+2. In Xcode's left sidebar, click the blue **ThousandMiles** project icon at the top.
+3. Under **Targets**, click **ThousandMilesWatch**, then the **Signing & Capabilities** tab. Next to **Team**, pick your paid team (the one that doesn't say "Personal Team").
+4. Still on that tab, scroll to **App Groups** and make sure `group.app.thousandmiles` is ticked. If it's red, click the small round refresh arrow under the list.
+5. Under **Targets**, click **ThousandMilesWatchWidgetExtension** and repeat steps 3 and 4.
+6. If you changed the iPhone app's Bundle Identifier earlier, set **ThousandMilesWatch** to the same name plus `.watchkitapp` and **ThousandMilesWatchWidgetExtension** to the same name plus `.watchkitapp.widget`. Then open the **Build Settings** tab of **ThousandMilesWatch**, search for `WKCompanionAppBundleIdentifier`, and set it to the iPhone app's Bundle Identifier.
+
+**Put it on your Watch**
+
+1. Run the iPhone app on your iPhone as usual (Play button). The Watch app is built along with it.
+2. On your iPhone, open the **Watch** app, scroll down to **Available Apps**, and tap **Install** next to 1000 Miles. (It may install by itself.)
+3. On the Watch, open 1000 Miles and allow Health access when asked.
+4. To add a complication, touch and hold the watch face, tap **Edit**, swipe to **Complications**, tap a spot, and pick **1000 Miles**.
+
+**Try it in the Simulator**
+
+At the top of Xcode, click the scheme menu (it says "ThousandMiles"), pick **ThousandMilesWatch**, choose an Apple Watch simulator in the device menu next to it, and press **Play**. The Simulator shows sample miles.
 
 ### Getting new versions without conflicts
 
@@ -78,6 +110,11 @@ Pick any iPhone simulator from the device menu and press Play. Make sure a Team 
 | `ThousandMiles/HistoryScreen.swift` | History charts: days, weeks, months, best days |
 | `ThousandMiles/RemindersSettings.swift` | Reminder switches in Settings and the one-time prompt |
 | `ThousandMilesWidget/ThousandMilesWidget.swift` | Home screen and lock screen widgets |
+| `ThousandMiles/WatchSync.swift` | Sends this year's miles and the goal to the Apple Watch |
+| `Shared/WatchSnapshot.swift` | What the iPhone sends to the Watch, and where the Watch saves it |
+| `ThousandMilesWatch/` | The Apple Watch app |
+| `ThousandMilesWatchWidget/` | Apple Watch complications and Smart Stack widget |
+| `WatchShared/WatchMiles.swift` | Mixes the iPhone's year with the Watch's own recent Health data, plus Watch colors |
 | `ThousandMiles/ProgressScreen.swift` | The main progress screen |
 | `ThousandMiles/SettingsScreen.swift` | Goal setting |
 | `ThousandMiles/OnboardingView.swift` | Welcome screen and Health permission |
