@@ -2,7 +2,7 @@
 
 An iPhone app that tracks the miles you walk and run each year, with the goal of reaching 1000.
 
-So far: reads walking + running distance and steps from Apple Health (so WHOOP, Garmin, Oura and other trackers that sync to Health count), can read Fitbit steps directly ([setup](docs/fitbit-setup.md)), and shows your yearly progress ring, daily pace, weekly chart, milestones, a goal setting, and home screen and lock screen widgets. Friends, leaderboards and the song button come in later stages.
+So far: reads walking + running distance and steps from Apple Health (so WHOOP, Garmin, Oura and other trackers that sync to Health count), can read Fitbit steps directly ([setup](docs/fitbit-setup.md)), and shows your yearly progress on a trail map, a pace tracker, trail landmarks, badges and streaks with celebrations, evening and weekly reminders, history charts, a goal setting, and home screen and lock screen widgets. Friends, leaderboards and the song button come in later stages.
 
 ## Run it on your iPhone
 
@@ -70,6 +70,13 @@ Pick any iPhone simulator from the device menu and press Play. Make sure a Team 
 | `ThousandMiles/SideTrails.swift` | Side trails: extra goals like 500 pull-ups, with +1/+5/+10 logging |
 | `ThousandMiles/GoalsStore.swift` | Saves your extra goals on the iPhone |
 | `Shared/CustomGoal.swift` | What a goal and a logged entry are |
+| `Shared/TrailInsights.swift` | Pace, streaks and history math (ahead/behind, catch-up pace, best days) |
+| `Shared/ReminderScheduler.swift` | Evening nudge and weekly summary notifications |
+| `ThousandMiles/PaceSection.swift` | Pace card on the Progress screen |
+| `ThousandMiles/Badges.swift` | Badges, streaks and the full-screen celebration |
+| `ThousandMiles/Landmarks.swift` | Trail landmarks from Trailhead to Summit |
+| `ThousandMiles/HistoryScreen.swift` | History charts: days, weeks, months, best days |
+| `ThousandMiles/RemindersSettings.swift` | Reminder switches in Settings and the one-time prompt |
 | `ThousandMilesWidget/ThousandMilesWidget.swift` | Home screen and lock screen widgets |
 | `ThousandMiles/ProgressScreen.swift` | The main progress screen |
 | `ThousandMiles/SettingsScreen.swift` | Goal setting |

@@ -1,10 +1,16 @@
 import SwiftUI
 import UIKit
+import UserNotifications
 
 @main
 struct ThousandMilesApp: App {
     @State private var health = HealthStore()
     @State private var goals = GoalsStore()
+
+    init() {
+        // Show reminders as banners even while the app is open.
+        UNUserNotificationCenter.current().delegate = ReminderPresenter.shared
+    }
 
     var body: some Scene {
         WindowGroup {

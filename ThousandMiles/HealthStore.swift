@@ -99,6 +99,9 @@ final class HealthStore {
             useSampleDataIfSimulator()
         }
 
+        // Plan tonight's nudge and the weekly summary with the latest miles.
+        await ReminderScheduler.reschedule(dailyMiles: dailyMiles)
+
         // Let the widgets pick up the new numbers.
         WidgetCenter.shared.reloadAllTimelines()
     }

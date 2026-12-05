@@ -62,6 +62,8 @@ struct MilesProvider: AppIntentTimelineProvider {
         // Pick up colors and trail choices from Settings > Customize (shared through the App Group).
         Customization.shared.reload()
         let daily = await loadMiles()
+        // Keep tonight's reminder (if one is planned) in step with the latest miles.
+        if let daily { await ReminderScheduler.refreshPending(dailyMiles: daily) }
         let progress = YearProgress(dailyMiles: daily ?? [:], goal: Double(max(goal, 1)))
         return MilesEntry(date: Date(), progress: progress, hasData: daily != nil, style: style)
     }

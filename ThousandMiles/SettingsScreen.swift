@@ -45,6 +45,8 @@ struct SettingsScreen: View {
                     Text("Your goal runs January 1 to December 31, so everyone's year lines up.")
                 }
 
+                RemindersSection()
+
                 Section {
                     NavigationLink {
                         StepSourcesScreen()
