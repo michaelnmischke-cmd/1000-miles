@@ -20,7 +20,14 @@ final class HealthStore {
 
     private(set) var status: Status = .idle
     /// Miles per day for the current calendar year, keyed by the start of each day.
-    private(set) var dailyMiles: [Date: Double] = [:]
+    /// Includes miles you logged by hand (see LoggedMilesStore), so everything that reads this counts them.
+    private(set) var dailyMiles: [Date: Double] {
+        get { LoggedMiles.adding(loggedMiles.entries, to: trackedMiles) }
+        set { trackedMiles = newValue }
+    }
+    /// Miles from Apple Health (and other trackers) alone, before logged miles are added.
+    private(set) var trackedMiles: [Date: Double] = [:]
+    var loggedMiles: LoggedMilesStore { .shared }
     private(set) var lastUpdated: Date?
     /// True when running in the Simulator with sample data (the Simulator has no real steps).
     private(set) var isShowingSampleData = false

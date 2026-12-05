@@ -71,15 +71,18 @@ struct MilesProvider: AppIntentTimelineProvider {
     /// Reads Health directly. While the phone is locked Health can't be read,
     /// so the last good result is saved and reused.
     private func loadMiles() async -> [Date: Double]? {
+        // Miles logged by hand in the app. The widget only sees them once the App Group is on.
+        let logged = LoggedMilesStorage.load()
         #if targetEnvironment(simulator)
-        return MileageReader.sampleData()
+        return LoggedMiles.adding(logged, to: MileageReader.sampleData())
         #else
         guard HKHealthStore.isHealthDataAvailable() else { return nil }
         if let fresh = try? await MileageReader(store: HKHealthStore()).dailyMiles(), !fresh.isEmpty {
             MilesCache.save(fresh)
-            return fresh
+            return LoggedMiles.adding(logged, to: fresh)
         }
-        return MilesCache.load()
+        guard let cached = MilesCache.load() else { return logged.isEmpty ? nil : LoggedMiles.adding(logged, to: [:]) }
+        return LoggedMiles.adding(logged, to: cached)
         #endif
     }
 }

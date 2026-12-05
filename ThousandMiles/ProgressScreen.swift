@@ -34,6 +34,7 @@ struct ProgressScreen: View {
                     BadgesSection(insights: insights)
                     SideTrailsSection()
                     songButton
+                    LoggedMilesSection()
                     periodsSection
                     chartSection
                     HistoryLink(insights: insights)
