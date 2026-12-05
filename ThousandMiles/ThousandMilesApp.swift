@@ -1,5 +1,6 @@
 import SwiftUI
 import UIKit
+import UserNotifications
 
 @main
 struct ThousandMilesApp: App {
@@ -11,6 +12,8 @@ struct ThousandMilesApp: App {
         // Firebase has to be switched on before anything social is created.
         Backend.configure()
         _social = State(initialValue: SocialStore())
+        // Show reminders as banners even while the app is open.
+        UNUserNotificationCenter.current().delegate = ReminderPresenter.shared
     }
 
     var body: some Scene {

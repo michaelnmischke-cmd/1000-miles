@@ -2,7 +2,7 @@
 
 An iPhone app that tracks the miles you walk and run each year, with the goal of reaching 1000.
 
-So far: reads walking + running distance (and steps, so WHOOP counts) from Apple Health and shows your year as a trail with milestones, daily pace, a weekly chart, side trails (hand-logged goals like 500 pull-ups), the song button, and home screen and lock screen widgets.
+So far: reads walking + running distance and steps from Apple Health (so WHOOP, Garmin, Oura and other trackers that sync to Health count), can read Fitbit steps directly ([setup](docs/fitbit-setup.md)), and shows your yearly progress on a trail map, a pace tracker, trail landmarks, badges and streaks with celebrations, evening and weekly reminders, history charts, side trails (hand-logged goals like 500 pull-ups), the song button, a goal setting, and home screen and lock screen widgets.
 
 Groups: sign in with Apple, start a group, and share its 6-letter code. Everyone in the group shows up as an emoji on your trail, with week / month / year leaderboards for miles and for any side trail you share (like pull-ups), plus high fives, group challenges (weekend, 7-day or month races) and a cheers feed with emoji reactions. **Setting this up (Firebase, paid Apple account, TestFlight): [docs/social-setup.md](docs/social-setup.md).**
 
@@ -67,10 +67,18 @@ Pick any iPhone simulator from the device menu and press Play. Make sure a Team 
 | `ThousandMiles/ThousandMilesApp.swift` | App start, tabs, refreshing when the app opens |
 | `ThousandMiles/HealthStore.swift` | Asks for Health access and keeps the app's miles up to date |
 | `Shared/MileageReader.swift` | Reads distance and steps from Apple Health (used by the app and widgets) |
+| `ThousandMiles/StepSources/` | Settings > Step sources, and the Fitbit connection (through the Google Health API). Setup: `docs/fitbit-setup.md` |
 | `Shared/YearProgress.swift` | Pace, miles left, weekly totals, milestones |
 | `ThousandMiles/SideTrails.swift` | Side trails: extra goals like 500 pull-ups, with +1/+5/+10 logging |
 | `ThousandMiles/GoalsStore.swift` | Saves your extra goals on the iPhone |
 | `Shared/CustomGoal.swift` | What a goal and a logged entry are |
+| `Shared/TrailInsights.swift` | Pace, streaks and history math (ahead/behind, catch-up pace, best days) |
+| `Shared/ReminderScheduler.swift` | Evening nudge and weekly summary notifications |
+| `ThousandMiles/PaceSection.swift` | Pace card on the Progress screen |
+| `ThousandMiles/Badges.swift` | Badges, streaks and the full-screen celebration |
+| `ThousandMiles/Landmarks.swift` | Trail landmarks from Trailhead to Summit |
+| `ThousandMiles/HistoryScreen.swift` | History charts: days, weeks, months, best days |
+| `ThousandMiles/RemindersSettings.swift` | Reminder switches in Settings and the one-time prompt |
 | `ThousandMilesWidget/ThousandMilesWidget.swift` | Home screen and lock screen widgets |
 | `ThousandMiles/ProgressScreen.swift` | The main progress screen |
 | `ThousandMiles/SettingsScreen.swift` | Goal setting |

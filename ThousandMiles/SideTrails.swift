@@ -246,6 +246,8 @@ struct GoalDetailScreen: View {
                 }
                 .card()
 
+                GoalDaysChart(goal: goal, year: year, color: Theme.goalColor(index))
+
                 // Log
                 VStack(alignment: .leading, spacing: 0) {
                     Eyebrow("Trail log")
