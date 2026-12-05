@@ -2,7 +2,9 @@
 
 An iPhone app that tracks the miles you walk and run each year, with the goal of reaching 1000.
 
-So far: reads walking + running distance and steps from Apple Health (so WHOOP, Garmin, Oura and other trackers that sync to Health count), can read Fitbit steps directly ([setup](docs/fitbit-setup.md)), and shows your yearly progress on a trail map, a pace tracker, trail landmarks, badges and streaks with celebrations, evening and weekly reminders, history charts, a goal setting, and home screen and lock screen widgets. Friends, leaderboards and the song button come in later stages.
+So far: reads walking + running distance and steps from Apple Health (so WHOOP, Garmin, Oura and other trackers that sync to Health count), can read Fitbit steps directly ([setup](docs/fitbit-setup.md)), and shows your yearly progress on a trail map, a pace tracker, trail landmarks, badges and streaks with celebrations, evening and weekly reminders, history charts, side trails (hand-logged goals like 500 pull-ups), the song button, a goal setting, and home screen and lock screen widgets.
+
+Groups: sign in with Apple, start a group, and share its 6-letter code. Everyone in the group shows up as an emoji on your trail, with week / month / year leaderboards for miles and for any side trail you share (like pull-ups), plus high fives, group challenges (weekend, 7-day or month races) and a cheers feed with emoji reactions. **Setting this up (Firebase, paid Apple account, TestFlight): [docs/social-setup.md](docs/social-setup.md).**
 
 ## Run it on your iPhone
 
@@ -81,6 +83,13 @@ Pick any iPhone simulator from the device menu and press Play. Make sure a Team 
 | `ThousandMiles/ProgressScreen.swift` | The main progress screen |
 | `ThousandMiles/SettingsScreen.swift` | Goal setting |
 | `ThousandMiles/OnboardingView.swift` | Welcome screen and Health permission |
+| `ThousandMiles/Social/SocialStore.swift` | Sign-in, groups, sharing totals, high fives (Firebase) |
+| `ThousandMiles/Social/FriendsScreen.swift` | Friends tab: sign in, your groups, start or join a group |
+| `ThousandMiles/Social/GroupScreen.swift` | One group: everyone on the trail, leaderboard, invite |
+| `ThousandMiles/Social/ChallengesSection.swift` | Group challenges: start one, live standings, winners |
+| `ThousandMiles/Social/FeedSection.swift` | Group cheers with emoji reactions |
+| `ThousandMiles/Social/SocialModels.swift` | What a group, a member's totals and a high five are |
+| `firestore.rules` | Who can see and change what in the database |
 | `Shared/Theme.swift` | Colors, fonts and card style |
 | `Shared/Palettes.swift` | The color schemes in Settings > Customize |
 | `Shared/Customization.swift` | Saved look choices (colors, light/dark, scene, markers), shared with the widget |

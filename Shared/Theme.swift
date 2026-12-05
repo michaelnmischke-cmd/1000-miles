@@ -79,6 +79,8 @@ extension Color {
 enum SettingsKeys {
     static let goalMiles = "goalMiles"
     static let healthAccessRequested = "healthAccessRequested"
+    /// Which group shows up on the Progress screen's trail.
+    static let homeGroupId = "homeGroupId"
 }
 
 extension Double {

@@ -3,6 +3,9 @@ import SwiftUI
 struct SettingsScreen: View {
     @AppStorage(SettingsKeys.goalMiles) private var goalMiles = 1000
     @Environment(\.openURL) private var openURL
+    @Environment(SocialStore.self) private var social
+    @State private var showingProfile = false
+    @State private var confirmingDelete = false
 
     private let presets = [500, 1000, 1500, 2000]
 
@@ -62,6 +65,25 @@ struct SettingsScreen: View {
                     Text("1000 Miles reads Walking + Running Distance and Steps from Apple Health, so WHOOP, Garmin, Oura and other trackers count once they're connected to Health. Fitbit connects directly. To change Health access, open Health, tap your profile picture, then Apps > 1000 Miles.")
                 }
 
+                if social.state == .ready || social.state == .needsProfile {
+                    Section {
+                        if let profile = social.profile {
+                            Button {
+                                showingProfile = true
+                            } label: {
+                                LabeledContent("Trail name", value: "\(profile.emoji) \(profile.displayName)")
+                            }
+                            .foregroundStyle(Theme.ink)
+                        }
+                        Button("Sign out") { social.signOut() }
+                        Button("Delete account", role: .destructive) { confirmingDelete = true }
+                    } header: {
+                        Text("Account")
+                    } footer: {
+                        Text("Deleting your account removes you from every group and erases your shared totals. Your Health data and side trails stay on this iPhone.")
+                    }
+                }
+
                 Section("About") {
                     NavigationLink {
                         FeedbackScreen()
@@ -80,6 +102,22 @@ struct SettingsScreen: View {
                 .ignoresSafeArea()
             }
             .navigationTitle("Settings")
+            .sheet(isPresented: $showingProfile) { ProfileSetupView(isEditing: true) }
+            .confirmationDialog("Delete your account?", isPresented: $confirmingDelete, titleVisibility: .visible) {
+                Button("Delete account", role: .destructive) {
+                    Task { _ = await social.deleteAccount() }
+                }
+            } message: {
+                Text("This can't be undone.")
+            }
+            .alert("Something went wrong", isPresented: Binding(
+                get: { social.errorMessage != nil },
+                set: { if !$0 { social.errorMessage = nil } }
+            )) {
+                Button("OK", role: .cancel) {}
+            } message: {
+                Text(social.errorMessage ?? "")
+            }
         }
     }
 }

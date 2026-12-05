@@ -23,8 +23,14 @@ struct TrailMap: View {
     var sceneCornerRadius: CGFloat = 14
     /// Shows the mountain even when Settings > Customize says "Trail map" (the Mountain widget style).
     var forcesMountain = false
+    /// Friends on the same trail, drawn as emoji at their own share of their goal.
+    var hikers: [TrailHiker] = []
+    /// False hides the "you" pin and the walked line, for a group trail
+    /// showing a side trail you don't have.
+    var showsYou = true
 
     @State private var shown: Double = 0
+    @State private var shownHikers: Double = 0
 
     private var drawn: Double { animated ? shown : min(max(fraction, 0), 1) }
 
@@ -38,9 +44,11 @@ struct TrailMap: View {
             ZStack(alignment: .topLeading) {
                 TrailShape()
                     .stroke(onMountain ? Theme.ink.opacity(0.45) : Theme.path, style: StrokeStyle(lineWidth: width, lineCap: .round, dash: [0.5, width * 1.8]))
-                TrailShape()
-                    .trim(from: 0, to: max(drawn, 0.001))
-                    .stroke(Theme.trail, style: StrokeStyle(lineWidth: width, lineCap: .round, lineJoin: .round))
+                if showsYou {
+                    TrailShape()
+                        .trim(from: 0, to: max(drawn, 0.001))
+                        .stroke(Theme.trail, style: StrokeStyle(lineWidth: width, lineCap: .round, lineJoin: .round))
+                }
 
                 ForEach(Array(milestones.enumerated()), id: \.offset) { _, m in
                     let pt = TrailShape.point(at: m.fraction, in: rect)
@@ -54,21 +62,29 @@ struct TrailMap: View {
                     }
                 }
 
-                // "You are here"
-                YouMarker(style: look.marker, size: pinSize)
-                    .position(here)
+                ForEach(TrailHiker.placed(hikers, in: rect)) { spot in
+                    HikerBadge(emoji: spot.hiker.emoji)
+                        .position(spot.point)
+                        .opacity(animated ? shownHikers : 1)
+                }
 
-                if let youLabel {
-                    Text(youLabel)
-                        .font(.system(size: 10, weight: .bold))
-                        .monospacedDigit()
-                        .foregroundStyle(Theme.paper)
-                        .padding(.horizontal, 8)
-                        .padding(.vertical, 3)
-                        .background(Theme.ink, in: Capsule())
-                        .fixedSize()
-                        // Put the tag on whichever side has more room.
-                        .position(x: here.x > rect.midX ? here.x - 50 : here.x + 50, y: here.y)
+                if showsYou {
+                    // "You are here"
+                    YouMarker(style: look.marker, size: pinSize)
+                        .position(here)
+
+                    if let youLabel {
+                        Text(youLabel)
+                            .font(.system(size: 10, weight: .bold))
+                            .monospacedDigit()
+                            .foregroundStyle(Theme.paper)
+                            .padding(.horizontal, 8)
+                            .padding(.vertical, 3)
+                            .background(Theme.ink, in: Capsule())
+                            .fixedSize()
+                            // Put the tag on whichever side has more room.
+                            .position(x: here.x > rect.midX ? here.x - 50 : here.x + 50, y: here.y)
+                    }
                 }
             }
         }
@@ -84,17 +100,76 @@ struct TrailMap: View {
                     .padding(.bottom, -margin)
             }
         }
-        .onAppear { if animated { animate(to: fraction) } }
+        .onAppear {
+            if animated {
+                animate(to: fraction)
+                withAnimation(.spring(response: 1.4, dampingFraction: 0.9)) { shownHikers = 1 }
+            }
+        }
         .onChange(of: fraction) { _, newValue in if animated { animate(to: newValue) } }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Trail map")
-        .accessibilityValue("\(Int((min(fraction, 1) * 100).rounded(.down))) percent of the way to the summit")
+        .accessibilityValue(accessibilityText)
+    }
+
+    private var accessibilityText: String {
+        var parts: [String] = []
+        if showsYou {
+            parts.append("You are \(Int((min(fraction, 1) * 100).rounded(.down))) percent of the way to the summit")
+        }
+        for hiker in hikers {
+            parts.append("\(hiker.name) \(Int((min(hiker.fraction, 1) * 100).rounded(.down))) percent")
+        }
+        return parts.joined(separator: ", ")
     }
 
     private func animate(to value: Double) {
         withAnimation(.spring(response: 1.4, dampingFraction: 0.9)) {
             shown = min(max(value, 0), 1)
         }
+    }
+}
+
+/// Someone else on your trail.
+struct TrailHiker: Identifiable, Equatable {
+    var id: String
+    var name: String
+    var emoji: String
+    /// Their share of their own goal, 0 to 1.
+    var fraction: Double
+
+    struct Spot: Identifiable {
+        var hiker: TrailHiker
+        var point: CGPoint
+        var id: String { hiker.id }
+    }
+
+    /// Where each hiker goes. Hikers at nearly the same spot are stacked upward
+    /// so every emoji stays visible.
+    static func placed(_ hikers: [TrailHiker], in rect: CGRect) -> [Spot] {
+        var bases: [CGPoint] = []
+        var spots: [Spot] = []
+        for hiker in hikers.sorted(by: { $0.fraction < $1.fraction }) {
+            let base = TrailShape.point(at: hiker.fraction, in: rect)
+            let nearby = bases.filter { hypot($0.x - base.x, $0.y - base.y) < 18 }.count
+            bases.append(base)
+            spots.append(Spot(hiker: hiker, point: CGPoint(x: base.x, y: base.y - 17 * CGFloat(nearby))))
+        }
+        return spots
+    }
+}
+
+/// An emoji in a small cream circle, as friends appear on the trail.
+struct HikerBadge: View {
+    let emoji: String
+    var size: CGFloat = 22
+
+    var body: some View {
+        Text(emoji)
+            .font(.system(size: size * 0.6))
+            .frame(width: size, height: size)
+            .background(Theme.signText, in: Circle())
+            .overlay(Circle().strokeBorder(Theme.ink.opacity(0.6), lineWidth: 1))
     }
 }
 

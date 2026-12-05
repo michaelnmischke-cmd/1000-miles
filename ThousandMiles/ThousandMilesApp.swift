@@ -6,8 +6,12 @@ import UserNotifications
 struct ThousandMilesApp: App {
     @State private var health = HealthStore()
     @State private var goals = GoalsStore()
+    @State private var social: SocialStore
 
     init() {
+        // Firebase has to be switched on before anything social is created.
+        Backend.configure()
+        _social = State(initialValue: SocialStore())
         // Show reminders as banners even while the app is open.
         UNUserNotificationCenter.current().delegate = ReminderPresenter.shared
     }
@@ -17,6 +21,7 @@ struct ThousandMilesApp: App {
             RootView()
                 .environment(health)
                 .environment(goals)
+                .environment(social)
         }
     }
 }
@@ -25,8 +30,11 @@ struct ThousandMilesApp: App {
 /// then the main tabs. Refreshes miles whenever the app comes to the front.
 struct RootView: View {
     @Environment(HealthStore.self) private var health
+    @Environment(GoalsStore.self) private var goals
+    @Environment(SocialStore.self) private var social
     @Environment(\.scenePhase) private var scenePhase
     @AppStorage(SettingsKeys.healthAccessRequested) private var healthAccessRequested = false
+    @AppStorage(SettingsKeys.goalMiles) private var goalMiles = 1000
 
     var body: some View {
         Group {
@@ -47,6 +55,16 @@ struct RootView: View {
                 Task { await health.refresh() }
             }
         }
+        // Share your latest totals with your groups whenever they change.
+        .task(id: shareKey) {
+            guard health.lastUpdated != nil, social.state == .ready else { return }
+            await social.update(dailyMiles: health.dailyMiles, goalMiles: goalMiles, goals: goals.goals)
+        }
+    }
+
+    /// Changes whenever something your groups can see changes.
+    private var shareKey: String {
+        "\(health.lastUpdated?.timeIntervalSince1970 ?? 0)-\(goalMiles)-\(goals.goals.hashValue)-\(social.state == .ready)"
     }
 }
 
@@ -91,7 +109,7 @@ struct MainTabView: View {
         TabView {
             ProgressScreen()
                 .tabItem { Label("Progress", systemImage: "figure.walk") }
-            FriendsPlaceholderScreen()
+            FriendsScreen()
                 .tabItem { Label("Friends", systemImage: "person.2.fill") }
             SettingsScreen()
                 .tabItem { Label("Settings", systemImage: "gearshape.fill") }
